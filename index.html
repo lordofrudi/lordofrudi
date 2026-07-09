@@ -1,0 +1,2517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>RUDI SYSTEM.EXE — Neural Portfolio Interface</title>
+<meta name="description" content="RUDI SYSTEM.EXE — an AI-driven operating system portfolio for Rudi, powered by NOIR.">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<!-- Toastify -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+
+<!-- Swiper -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+
+<style>
+/* ==========================================================================
+   RUDI SYSTEM.EXE — Core Stylesheet
+   Theme: Red / Black / White neon cyberpunk, glassmorphism HUD
+   ========================================================================== */
+
+:root{
+  --c-bg:#07050a;
+  --c-bg-deep:#040305;
+  --c-panel: rgba(24,10,14,0.5);
+  --c-panel-strong: rgba(24,10,14,0.72);
+  --c-panel-border: rgba(255,30,60,0.28);
+  --c-red:#ff1e3c;
+  --c-red-soft:#ff5c7a;
+  --c-red-deep:#690012;
+  --c-white:#f6f1ef;
+  --c-grey:#a89aa0;
+  --c-grey-dim:#5c525a;
+  --c-black:#020103;
+
+  --font-display:'Orbitron', sans-serif;
+  --font-body:'Rajdhani', sans-serif;
+  --font-mono:'Share Tech Mono', monospace;
+
+  --ease-cinematic: cubic-bezier(.16,1,.3,1);
+  --ease-spring: cubic-bezier(.34,1.56,.64,1);
+
+  --nav-h: 74px;
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+html{ scroll-behavior:auto; }
+html,body{
+  background:var(--c-bg);
+  color:var(--c-white);
+  font-family:var(--font-body);
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+body{ margin:0; min-height:100vh; cursor:none; }
+@media (max-width:820px), (hover:none){ body{ cursor:auto; } .cursor-dot,.cursor-ring{ display:none; } }
+
+img{ max-width:100%; display:block; }
+a{ color:inherit; text-decoration:none; }
+button{ font-family:inherit; cursor:pointer; background:none; border:none; color:inherit; }
+input{ font-family:inherit; }
+::selection{ background:var(--c-red); color:#fff; }
+
+h1,h2,h3,h4,h5{ font-family:var(--font-display); margin:0; letter-spacing:.02em; }
+p{ margin:0; }
+code{ font-family:var(--font-mono); color:var(--c-red-soft); background:rgba(255,30,60,.08); padding:1px 6px; border-radius:4px; }
+
+::-webkit-scrollbar{ width:8px; }
+::-webkit-scrollbar-track{ background:var(--c-bg-deep); }
+::-webkit-scrollbar-thumb{ background:var(--c-red-deep); border-radius:10px; }
+
+/* ==========================================================================
+   Utility / accents
+   ========================================================================== */
+.accent{ color:var(--c-red); }
+
+/* ==========================================================================
+   Custom cursor
+   ========================================================================== */
+.cursor-dot,.cursor-ring{
+  position:fixed; top:0; left:0; pointer-events:none; z-index:9999;
+  border-radius:50%; transform:translate(-50%,-50%);
+  will-change:transform;
+}
+.cursor-dot{ width:6px; height:6px; background:var(--c-red); box-shadow:0 0 10px var(--c-red); }
+.cursor-ring{ width:34px; height:34px; border:1px solid rgba(255,30,60,.55); transition:width .25s var(--ease-cinematic), height .25s var(--ease-cinematic), border-color .25s; }
+.cursor-ring.hovered{ width:56px; height:56px; border-color:var(--c-red-soft); background:rgba(255,30,60,.08); }
+
+/* ==========================================================================
+   Background layers
+   ========================================================================== */
+#bg-particles,#bg-matrix{
+  position:fixed; inset:0; width:100%; height:100%; z-index:-5; pointer-events:none;
+}
+#bg-matrix{ opacity:.14; z-index:-4; }
+
+.bg-grid{
+  position:fixed; inset:0; z-index:-6; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,30,60,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,30,60,.055) 1px, transparent 1px);
+  background-size:44px 44px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 40%, transparent 90%);
+  animation: gridDrift 30s linear infinite;
+}
+@keyframes gridDrift{ from{ background-position:0 0,0 0;} to{ background-position:44px 88px,44px 88px;} }
+
+.bg-aurora{
+  position:fixed; inset:-20%; z-index:-7; pointer-events:none; filter:blur(90px); opacity:.55;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255,30,60,.35), transparent 45%),
+    radial-gradient(circle at 80% 30%, rgba(120,0,20,.3), transparent 45%),
+    radial-gradient(circle at 50% 80%, rgba(255,92,122,.22), transparent 50%);
+  animation: auroraShift 18s ease-in-out infinite alternate;
+}
+@keyframes auroraShift{
+  0%{ transform:translate(0,0) scale(1); }
+  100%{ transform:translate(3%,-4%) scale(1.08); }
+}
+
+.bg-radar{
+  position:fixed; top:50%; left:50%; width:900px; height:900px; z-index:-6;
+  transform:translate(-50%,-50%); border-radius:50%;
+  border:1px solid rgba(255,30,60,.06); pointer-events:none; opacity:.5;
+}
+.bg-radar::before,.bg-radar::after{
+  content:''; position:absolute; inset:80px; border-radius:50%; border:1px solid rgba(255,30,60,.06);
+}
+.bg-radar::after{ inset:220px; }
+.radar-sweep{
+  position:absolute; inset:0; border-radius:50%;
+  background:conic-gradient(from 0deg, rgba(255,30,60,.25), transparent 25%);
+  animation:radarSpin 7s linear infinite;
+}
+@keyframes radarSpin{ to{ transform:rotate(360deg); } }
+
+/* CRT / scanline / noise / vignette */
+.fx-scanline{
+  position:fixed; inset:0; z-index:9990; pointer-events:none; mix-blend-mode:overlay; opacity:.35;
+  background:repeating-linear-gradient(to bottom, rgba(255,255,255,.035) 0px, rgba(255,255,255,.035) 1px, transparent 2px, transparent 3px);
+}
+.fx-noise{
+  position:fixed; inset:0; z-index:9991; pointer-events:none; opacity:.05; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.fx-vignette{
+  position:fixed; inset:0; z-index:9989; pointer-events:none;
+  background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%);
+}
+.crt-flicker{
+  position:fixed; inset:0; z-index:9992; pointer-events:none; background:#fff; opacity:0;
+  animation:flicker 9s infinite;
+}
+@keyframes flicker{
+  0%,96%,100%{ opacity:0; }
+  97%{ opacity:.02; }
+  98%{ opacity:0; }
+  99%{ opacity:.015; }
+}
+
+/* ==========================================================================
+   Boot screen
+   ========================================================================== */
+#boot-screen{
+  position:fixed; inset:0; z-index:99999; background:var(--c-black);
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+  transition:opacity 1s var(--ease-cinematic), visibility 1s;
+}
+#boot-screen.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+.boot-frame{
+  position:relative; width:min(640px,90vw); padding:48px 36px; text-align:center;
+}
+.boot-corner{ position:absolute; width:26px; height:26px; border:2px solid var(--c-red); opacity:.8; }
+.boot-corner.tl{ top:0; left:0; border-right:none; border-bottom:none; }
+.boot-corner.tr{ top:0; right:0; border-left:none; border-bottom:none; }
+.boot-corner.bl{ bottom:0; left:0; border-right:none; border-top:none; }
+.boot-corner.br{ bottom:0; right:0; border-left:none; border-top:none; }
+
+.boot-logo-glitch{
+  font-family:var(--font-display); font-weight:900; font-size:clamp(1.6rem,6vw,2.6rem);
+  color:#fff; position:relative; display:inline-block; letter-spacing:.05em;
+  text-shadow:0 0 18px rgba(255,30,60,.6);
+  animation:bootGlitch 2.6s infinite;
+}
+@keyframes bootGlitch{
+  0%,88%,100%{ transform:translate(0,0); }
+  89%{ transform:translate(-2px,1px); }
+  90%{ transform:translate(2px,-1px); }
+  91%{ transform:translate(-1px,0); }
+}
+.boot-sub{ font-family:var(--font-mono); color:var(--c-red-soft); font-size:.8rem; letter-spacing:.3em; margin-top:10px; }
+
+.boot-log{
+  font-family:var(--font-mono); font-size:.78rem; color:#8f858c; text-align:left;
+  height:150px; overflow:hidden; margin:28px 0 18px; line-height:1.7;
+}
+.boot-log div{ opacity:0; animation:bootLine .35s forwards; }
+.boot-log .ok{ color:var(--c-red-soft); }
+@keyframes bootLine{ from{ opacity:0; transform:translateX(-6px);} to{ opacity:1; transform:translateX(0);} }
+
+.boot-progress-wrap{ margin-top:10px; }
+.boot-progress-bar{ height:6px; width:100%; background:rgba(255,255,255,.08); border-radius:6px; overflow:hidden; }
+.boot-progress-fill{ height:100%; width:0%; background:linear-gradient(90deg,var(--c-red-deep),var(--c-red),var(--c-red-soft)); box-shadow:0 0 12px var(--c-red); transition:width .15s linear; }
+.boot-progress-meta{ display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:.72rem; color:var(--c-grey); margin-top:8px; letter-spacing:.15em; }
+
+.boot-skip{
+  margin-top:26px; font-family:var(--font-mono); font-size:.7rem; letter-spacing:.15em;
+  color:var(--c-grey); border:1px solid rgba(255,255,255,.15); padding:8px 16px; border-radius:4px;
+  transition:all .25s;
+}
+.boot-skip:hover{ color:#fff; border-color:var(--c-red); box-shadow:0 0 14px rgba(255,30,60,.4); }
+
+/* ==========================================================================
+   Shutdown overlay
+   ========================================================================== */
+#shutdown-screen{
+  position:fixed; inset:0; z-index:100000; background:#000; display:none;
+  align-items:center; justify-content:center; flex-direction:column; gap:10px;
+}
+#shutdown-screen.active{ display:flex; }
+.shutdown-line{
+  font-family:var(--font-display); color:var(--c-red-soft); font-size:clamp(1.2rem,4vw,2rem);
+  opacity:0; letter-spacing:.08em;
+}
+.shutdown-line.show{ animation:shutdownFade 1.6s var(--ease-cinematic) forwards; }
+.shutdown-line.delay.show{ animation-delay:1s; }
+@keyframes shutdownFade{ from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:translateY(0);} }
+
+/* ==========================================================================
+   Navbar
+   ========================================================================== */
+.navbar{
+  position:fixed; top:0; left:0; right:0; z-index:900; height:var(--nav-h);
+  display:flex; align-items:center; justify-content:space-between; padding:0 clamp(18px,4vw,48px);
+  background:rgba(6,4,6,.45); backdrop-filter:blur(16px) saturate(140%); -webkit-backdrop-filter:blur(16px) saturate(140%);
+  border-bottom:1px solid rgba(255,30,60,.15);
+  transition:transform .5s var(--ease-cinematic), background .3s;
+}
+.navbar.nav-hidden{ transform:translateY(-100%); }
+.navbar.scrolled{ background:rgba(4,3,5,.75); }
+
+.nav-brand{ display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:700; font-size:.95rem; letter-spacing:.05em; }
+.nav-brand-dot{ width:9px; height:9px; border-radius:50%; background:var(--c-red); box-shadow:0 0 10px var(--c-red); animation:dotPulse 2s infinite; }
+@keyframes dotPulse{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
+
+.nav-links{ display:flex; gap:28px; }
+.nav-link{
+  font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; color:var(--c-grey);
+  position:relative; padding:6px 2px; transition:color .25s;
+}
+.nav-link::after{
+  content:''; position:absolute; left:0; bottom:0; width:0; height:1px; background:var(--c-red);
+  transition:width .3s var(--ease-cinematic); box-shadow:0 0 8px var(--c-red);
+}
+.nav-link:hover,.nav-link.active{ color:#fff; }
+.nav-link:hover::after,.nav-link.active::after{ width:100%; }
+
+.nav-actions{ display:flex; align-items:center; gap:14px; }
+.devmode-toggle{
+  display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:.72rem;
+  color:var(--c-grey); border:1px solid rgba(255,255,255,.15); padding:6px 12px; border-radius:20px;
+  letter-spacing:.1em; transition:all .25s;
+}
+.devmode-toggle:hover, .devmode-toggle.active{ color:#fff; border-color:var(--c-red); box-shadow:0 0 12px rgba(255,30,60,.4); }
+.devmode-toggle.active{ background:rgba(255,30,60,.12); }
+
+.nav-burger{ display:none; flex-direction:column; gap:5px; width:26px; }
+.nav-burger span{ height:2px; background:#fff; border-radius:2px; transition:all .3s var(--ease-cinematic); }
+.nav-burger.open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+.nav-burger.open span:nth-child(2){ opacity:0; }
+.nav-burger.open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+
+@media (max-width:900px){
+  .nav-links{
+    position:fixed; top:var(--nav-h); left:0; right:0; flex-direction:column; gap:0;
+    background:rgba(4,3,5,.96); backdrop-filter:blur(20px);
+    transform:translateY(-120%); opacity:0; transition:all .4s var(--ease-cinematic);
+    padding:10px 0; border-bottom:1px solid rgba(255,30,60,.2);
+  }
+  .nav-links.open{ transform:translateY(0); opacity:1; }
+  .nav-link{ padding:14px 24px; width:100%; }
+  .nav-burger{ display:flex; }
+}
+
+/* ==========================================================================
+   NOIR AI widget
+   ========================================================================== */
+.noir-widget{ position:fixed; right:22px; bottom:110px; z-index:850; display:flex; flex-direction:column; align-items:flex-end; gap:12px; }
+.noir-bubble{
+  max-width:260px; padding:12px 16px; border-radius:14px 14px 4px 14px;
+  background:var(--c-panel-strong); border:1px solid var(--c-panel-border); backdrop-filter:blur(14px);
+  font-size:.85rem; color:var(--c-white); box-shadow:0 8px 30px rgba(0,0,0,.4);
+  transform:translateY(8px) scale(.96); opacity:0; transition:all .4s var(--ease-spring);
+  pointer-events:none;
+}
+.noir-bubble.show{ opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+.noir-orb{ position:relative; width:60px; height:60px; }
+.noir-orb-ring{
+  position:absolute; inset:0; border-radius:50%; border:1.5px solid var(--c-red);
+  animation:orbSpin 6s linear infinite; box-shadow:0 0 20px rgba(255,30,60,.5);
+}
+.noir-orb-core{
+  position:absolute; inset:14px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #fff, var(--c-red-soft) 40%, var(--c-red) 75%);
+  box-shadow:0 0 25px var(--c-red), inset 0 0 10px rgba(255,255,255,.5);
+}
+.noir-orb-pulse{
+  position:absolute; inset:0; border-radius:50%; border:1px solid var(--c-red);
+  animation:orbPulse 2.4s ease-out infinite;
+}
+@keyframes orbSpin{ to{ transform:rotate(360deg); } }
+@keyframes orbPulse{ 0%{ transform:scale(.9); opacity:.8;} 100%{ transform:scale(1.7); opacity:0;} }
+
+/* ==========================================================================
+   Sections / general layout
+   ========================================================================== */
+.section{ position:relative; padding:140px clamp(18px,5vw,64px) 40px; max-width:1360px; margin:0 auto; }
+.section-head{ max-width:720px; margin-bottom:52px; }
+.section-eyebrow{ font-family:var(--font-mono); color:var(--c-red-soft); letter-spacing:.25em; font-size:.75rem; margin-bottom:10px; }
+.section-title{ font-size:clamp(1.7rem,4vw,2.6rem); color:#fff; text-shadow:0 0 20px rgba(255,30,60,.25); }
+.section-desc{ color:var(--c-grey); margin-top:14px; font-size:1.02rem; line-height:1.6; }
+
+[data-reveal]{ opacity:0; transform:translateY(36px); }
+
+/* ==========================================================================
+   Glass panel + corner HUD bracket
+   ========================================================================== */
+.panel{
+  position:relative; background:var(--c-panel); border:1px solid var(--c-panel-border);
+  border-radius:14px; padding:26px; backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:0 10px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
+  transition:transform .4s var(--ease-cinematic), box-shadow .4s, border-color .4s;
+}
+.panel:hover{ border-color:rgba(255,30,60,.55); box-shadow:0 14px 50px rgba(255,30,60,.15), inset 0 1px 0 rgba(255,255,255,.06); }
+.panel-corners::before,.panel-corners::after{ content:''; position:absolute; width:14px; height:14px; border-color:var(--c-red); opacity:.7; }
+.panel-corners::before{ top:8px; left:8px; border-top:2px solid; border-left:2px solid; }
+.panel-corners::after{ bottom:8px; right:8px; border-bottom:2px solid; border-right:2px solid; }
+.panel-label{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.15em; color:var(--c-grey); margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+.panel-label i{ color:var(--c-red); }
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+.btn{
+  display:inline-flex; align-items:center; gap:10px; padding:14px 26px; border-radius:8px;
+  font-family:var(--font-display); font-size:.8rem; letter-spacing:.08em; text-transform:uppercase;
+  position:relative; overflow:hidden; transition:transform .3s var(--ease-spring), box-shadow .3s;
+}
+.btn-primary{ background:linear-gradient(135deg,var(--c-red-deep),var(--c-red)); color:#fff; box-shadow:0 8px 30px rgba(255,30,60,.35); }
+.btn-primary:hover{ transform:translateY(-3px); box-shadow:0 14px 40px rgba(255,30,60,.55); }
+.btn-ghost{ border:1px solid rgba(255,255,255,.25); color:#fff; }
+.btn-ghost:hover{ border-color:var(--c-red); box-shadow:0 0 18px rgba(255,30,60,.35); transform:translateY(-3px); }
+.btn.small{ padding:9px 16px; font-size:.7rem; }
+.hero-cta{ display:flex; gap:16px; flex-wrap:wrap; margin-top:32px; }
+
+/* Magnetic + shine sweep */
+.magnetic{ will-change:transform; }
+.btn::before{
+  content:''; position:absolute; inset:0; background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.25) 50%,transparent 70%);
+  transform:translateX(-120%); transition:transform .6s;
+}
+.btn:hover::before{ transform:translateX(120%); }
+
+/* ==========================================================================
+   Hero
+   ========================================================================== */
+.hero{ min-height:100vh; display:flex; flex-direction:column; justify-content:center; padding-top:var(--nav-h); }
+.hero-hud-frame{ position:absolute; inset:22px; pointer-events:none; }
+.hud-corner{ position:absolute; width:34px; height:34px; border-color:var(--c-red); opacity:.55; }
+.hud-corner.tl{ top:0; left:0; border-top:2px solid; border-left:2px solid; }
+.hud-corner.tr{ top:0; right:0; border-top:2px solid; border-right:2px solid; }
+.hud-corner.bl{ bottom:0; left:0; border-bottom:2px solid; border-left:2px solid; }
+.hud-corner.br{ bottom:0; right:0; border-bottom:2px solid; border-right:2px solid; }
+
+.hero-inner{ display:grid; grid-template-columns:1.15fr .85fr; align-items:center; gap:50px; }
+.eyebrow{ font-family:var(--font-mono); font-size:.8rem; letter-spacing:.2em; color:var(--c-red-soft); display:flex; align-items:center; gap:10px; margin-bottom:20px; }
+.eyebrow-blink{ width:8px; height:8px; border-radius:50%; background:var(--c-red); box-shadow:0 0 8px var(--c-red); animation:dotPulse 1.4s infinite; }
+
+.hero-title{ font-size:clamp(2.6rem,7vw,5.2rem); line-height:.95; color:#fff; }
+.hero-title-sub{ display:block; font-size:.4em; margin-top:8px; letter-spacing:.08em; color:var(--c-grey); font-weight:500; }
+.hero-role{ font-family:var(--font-mono); font-size:clamp(1rem,2vw,1.35rem); color:var(--c-red-soft); margin-top:22px; min-height:1.6em; }
+.hero-desc{ color:var(--c-grey); max-width:560px; margin-top:20px; font-size:1.05rem; line-height:1.7; }
+
+.hero-status-chips{ display:flex; gap:12px; margin-top:34px; flex-wrap:wrap; }
+.chip{
+  font-family:var(--font-mono); font-size:.72rem; letter-spacing:.1em; padding:8px 14px; border-radius:20px;
+  border:1px solid rgba(255,30,60,.35); color:var(--c-grey); background:rgba(255,30,60,.05);
+  display:flex; align-items:center; gap:6px;
+}
+.chip i{ color:var(--c-red); }
+
+/* glitch title effect */
+.glitch{ position:relative; display:inline-block; }
+.glitch::before,.glitch::after{
+  content:attr(data-text); position:absolute; top:0; left:0; width:100%; overflow:hidden;
+  color:var(--c-red); background:transparent; clip-path:inset(0 0 0 0);
+}
+.glitch::before{ animation:glitchTop 4.5s infinite linear; text-shadow:-2px 0 var(--c-red-soft); }
+.glitch::after{ animation:glitchBottom 4.5s infinite linear; text-shadow:2px 0 #fff; color:var(--c-white); opacity:.6; }
+@keyframes glitchTop{
+  0%,92%,100%{ clip-path:inset(0 0 95% 0); transform:translate(0); opacity:0; }
+  93%{ clip-path:inset(0 0 60% 0); transform:translate(-3px,-1px); opacity:1; }
+  95%{ clip-path:inset(30% 0 40% 0); transform:translate(3px,1px); opacity:1; }
+  97%{ opacity:0; }
+}
+@keyframes glitchBottom{
+  0%,90%,100%{ clip-path:inset(95% 0 0 0); transform:translate(0); opacity:0; }
+  91%{ clip-path:inset(60% 0 0 0); transform:translate(3px,1px); opacity:1; }
+  94%{ clip-path:inset(20% 0 50% 0); transform:translate(-2px,-1px); opacity:1; }
+  96%{ opacity:0; }
+}
+
+/* Hero profile */
+.hero-profile{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.profile-ring{ position:absolute; border:1px solid rgba(255,30,60,.35); border-radius:50%; }
+.profile-ring.r1{ width:340px; height:340px; animation:spinSlow 24s linear infinite; border-style:dashed; }
+.profile-ring.r2{ width:390px; height:390px; animation:spinSlow 34s linear reverse infinite; }
+@keyframes spinSlow{ to{ transform:rotate(360deg); } }
+
+.profile-photo-wrap{
+  position:relative; width:280px; height:280px; border-radius:50%; overflow:hidden;
+  border:2px solid var(--c-red); box-shadow:0 0 40px rgba(255,30,60,.5), 0 0 90px rgba(255,30,60,.2);
+}
+.profile-photo{ width:100%; height:100%; object-fit:cover; transform-style:preserve-3d; }
+.profile-glow{ position:absolute; inset:0; box-shadow:inset 0 0 60px rgba(255,30,60,.35); pointer-events:none; }
+.profile-scan{
+  position:absolute; top:calc(50% - 140px); width:280px; height:280px; border-radius:50%; overflow:hidden;
+  pointer-events:none; z-index:2;
+}
+.profile-scan::after{
+  content:''; position:absolute; left:0; right:0; height:40%; top:-40%;
+  background:linear-gradient(to bottom, transparent, rgba(255,30,60,.4), transparent);
+  animation:scanMove 3.2s ease-in-out infinite;
+}
+@keyframes scanMove{ 0%{ top:-40%;} 100%{ top:100%;} }
+
+.profile-tag{
+  margin-top:22px; font-family:var(--font-mono); font-size:.72rem; letter-spacing:.15em; color:var(--c-red-soft);
+  display:flex; align-items:center; gap:8px;
+}
+.profile-tag-dot{ width:7px; height:7px; border-radius:50%; background:#3cff8a; box-shadow:0 0 8px #3cff8a; animation:dotPulse 1.6s infinite; }
+.profile-scanline-label{ margin-top:6px; font-family:var(--font-mono); font-size:.65rem; color:var(--c-grey-dim); letter-spacing:.1em; }
+
+.scroll-cue{
+  position:absolute; bottom:26px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  font-family:var(--font-mono); font-size:.65rem; letter-spacing:.2em; color:var(--c-grey);
+  animation:floatY 2.4s ease-in-out infinite;
+}
+@keyframes floatY{ 0%,100%{ transform:translate(-50%,0);} 50%{ transform:translate(-50%,8px);} }
+
+/* ==========================================================================
+   Dashboard
+   ========================================================================== */
+.dash-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+.dash-wide{ grid-column:span 2; }
+@media (max-width:1100px){ .dash-grid{ grid-template-columns:repeat(2,1fr);} .dash-wide{ grid-column:span 2;} }
+@media (max-width:600px){ .dash-grid{ grid-template-columns:1fr;} .dash-wide{ grid-column:span 1;} }
+
+.dash-time{ font-family:var(--font-display); font-size:2.1rem; color:#fff; letter-spacing:.03em; }
+.dash-date{ font-family:var(--font-mono); font-size:.8rem; color:var(--c-grey); margin-top:6px; }
+
+.dash-weather{ display:flex; align-items:center; gap:16px; }
+.dash-weather-icon{ font-size:2.2rem; color:var(--c-red-soft); }
+.dash-weather-temp{ font-family:var(--font-display); font-size:1.5rem; }
+.dash-weather-desc{ font-size:.85rem; color:var(--c-grey); margin-top:2px; }
+
+.ring-stat{ position:relative; width:110px; height:110px; margin:0 auto; }
+.ring-stat svg{ width:100%; height:100%; transform:rotate(-90deg); }
+.ring-bg{ fill:none; stroke:rgba(255,255,255,.08); stroke-width:8; }
+.ring-fg{ fill:none; stroke:url(#none); stroke:var(--c-red); stroke-width:8; stroke-linecap:round; stroke-dasharray:264; stroke-dashoffset:264; filter:drop-shadow(0 0 6px rgba(255,30,60,.7)); transition:stroke-dashoffset 1.6s var(--ease-cinematic); }
+.ring-value{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:1.2rem; }
+
+.bar-stat{ height:10px; border-radius:10px; background:rgba(255,255,255,.08); overflow:hidden; margin-top:10px; }
+.bar-stat-fill{ height:100%; width:0%; background:linear-gradient(90deg,var(--c-red-deep),var(--c-red)); box-shadow:0 0 10px var(--c-red); transition:width 1.6s var(--ease-cinematic); }
+.bar-stat-num{ margin-top:10px; font-family:var(--font-mono); color:var(--c-grey); font-size:.85rem; }
+
+.dash-network{ display:flex; align-items:flex-end; gap:5px; height:44px; }
+.net-bar{ width:8px; height:calc(var(--i) * 8px); background:var(--c-red); border-radius:2px; opacity:.4; animation:netPulse 1.6s ease-in-out infinite; animation-delay:calc(var(--i) * .12s); box-shadow:0 0 8px var(--c-red); }
+@keyframes netPulse{ 0%,100%{ opacity:.35;} 50%{ opacity:1;} }
+.dash-network-label{ margin-top:10px; font-family:var(--font-mono); font-size:.72rem; color:var(--c-grey); }
+
+.dash-fps{ font-family:var(--font-display); font-size:2.4rem; color:var(--c-red-soft); text-shadow:0 0 16px rgba(255,30,60,.5); }
+.dash-fps-label{ font-family:var(--font-mono); font-size:.72rem; color:var(--c-grey); margin-top:4px; }
+
+.mini-bars{ display:flex; flex-direction:column; gap:14px; }
+.mini-bar{ display:grid; grid-template-columns:130px 1fr 46px; align-items:center; gap:12px; font-size:.85rem; }
+.mbar{ height:8px; background:rgba(255,255,255,.08); border-radius:8px; overflow:hidden; }
+.mbar i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--c-red-deep),var(--c-red),var(--c-red-soft)); font-style:normal; box-shadow:0 0 8px var(--c-red); transition:width 1.8s var(--ease-cinematic); }
+.mini-bar b{ font-family:var(--font-mono); color:var(--c-grey); font-size:.78rem; text-align:right; }
+@media (max-width:560px){ .mini-bar{ grid-template-columns:100px 1fr 40px; } }
+
+/* ==========================================================================
+   Character status
+   ========================================================================== */
+.status-grid{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:24px; margin-bottom:40px; }
+@media (max-width:1000px){ .status-grid{ grid-template-columns:1fr; } }
+.status-card{ text-align:center; }
+.status-avatar{ width:110px; height:110px; margin:0 auto 16px; border-radius:50%; overflow:hidden; border:2px solid var(--c-red); box-shadow:0 0 24px rgba(255,30,60,.5); }
+.status-name{ font-size:1.4rem; letter-spacing:.1em; }
+.status-title{ color:var(--c-red-soft); font-family:var(--font-mono); font-size:.8rem; margin:6px 0 20px; }
+.status-row{ display:flex; justify-content:space-between; font-size:.9rem; padding:9px 0; border-bottom:1px dashed rgba(255,255,255,.08); }
+.status-row span{ color:var(--c-grey); }
+.status-row b{ font-family:var(--font-mono); color:#fff; }
+.exp-bar{ height:10px; border-radius:10px; background:rgba(255,255,255,.08); overflow:hidden; margin:6px 0 8px; }
+.exp-fill{ height:100%; background:linear-gradient(90deg,var(--c-red-deep),var(--c-red),var(--c-red-soft)); box-shadow:0 0 10px var(--c-red); transition:width 1s var(--ease-cinematic); }
+.exp-label{ font-family:var(--font-mono); font-size:.75rem; color:var(--c-grey); margin-bottom:14px; }
+
+.status-chart-panel canvas{ max-height:260px; }
+.ai-analytics{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+@media (max-width:1100px){ .ai-analytics{ grid-template-columns:repeat(2,1fr);} }
+@media (max-width:600px){ .ai-analytics{ grid-template-columns:1fr;} }
+.analytics-big{ font-family:var(--font-display); font-size:2.4rem; color:#fff; text-shadow:0 0 18px rgba(255,30,60,.4); }
+.analytics-note{ font-family:var(--font-mono); font-size:.75rem; color:var(--c-grey); margin-top:6px; }
+.analytics-card canvas{ max-height:150px; }
+
+/* ==========================================================================
+   Skill tree
+   ========================================================================== */
+.skilltree{ display:grid; grid-template-columns:repeat(5,1fr); gap:26px; }
+@media (max-width:1100px){ .skilltree{ grid-template-columns:repeat(2,1fr);} }
+@media (max-width:600px){ .skilltree{ grid-template-columns:1fr;} }
+.skill-branch{ display:flex; flex-direction:column; align-items:center; gap:0; }
+.skill-node{
+  width:100%; padding:18px 12px; border-radius:12px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px;
+  border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.02); transition:all .35s var(--ease-cinematic);
+}
+.skill-node i{ font-size:1.4rem; }
+.skill-node span{ font-size:.82rem; letter-spacing:.03em; }
+.skill-node.unlocked{ border-color:rgba(255,30,60,.5); background:rgba(255,30,60,.06); color:#fff; }
+.skill-node.unlocked i{ color:var(--c-red); }
+.skill-node.unlocked:hover{ transform:translateY(-4px); box-shadow:0 10px 30px rgba(255,30,60,.3); }
+.skill-node.glow-node{ animation:nodeGlow 2.2s ease-in-out infinite; }
+@keyframes nodeGlow{ 0%,100%{ box-shadow:0 0 10px rgba(255,30,60,.3);} 50%{ box-shadow:0 0 26px rgba(255,30,60,.65);} }
+.skill-node.locked{ opacity:.4; color:var(--c-grey); filter:grayscale(1); }
+.skill-line{ width:1px; height:26px; background:linear-gradient(to bottom, var(--c-red), transparent); }
+
+/* ==========================================================================
+   Quest
+   ========================================================================== */
+.quest-tabs{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:26px; }
+.quest-tab{
+  padding:10px 18px; border-radius:20px; font-family:var(--font-mono); font-size:.75rem; letter-spacing:.1em;
+  border:1px solid rgba(255,255,255,.15); color:var(--c-grey); transition:all .3s;
+}
+.quest-tab.active,.quest-tab:hover{ color:#fff; border-color:var(--c-red); background:rgba(255,30,60,.1); box-shadow:0 0 14px rgba(255,30,60,.3); }
+.quest-panel{ display:none; flex-direction:column; gap:14px; }
+.quest-panel.active{ display:flex; }
+.quest-item{
+  display:flex; align-items:center; gap:16px; padding:18px 22px; border-radius:12px;
+  background:var(--c-panel); border:1px solid var(--c-panel-border); transition:all .3s;
+}
+.quest-item.completed{ opacity:.5; }
+.quest-item.completed .quest-info p{ text-decoration:line-through; }
+.quest-check{ position:relative; width:26px; height:26px; flex-shrink:0; }
+.quest-check input{ opacity:0; position:absolute; inset:0; cursor:pointer; }
+.quest-check span{ position:absolute; inset:0; border:2px solid var(--c-red); border-radius:6px; transition:all .25s; }
+.quest-check input:checked + span{ background:var(--c-red); box-shadow:0 0 14px var(--c-red); }
+.quest-check input:checked + span::after{ content:'✓'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:.9rem; }
+.quest-info p{ font-size:.95rem; }
+.quest-info small{ font-family:var(--font-mono); color:var(--c-red-soft); font-size:.72rem; }
+
+/* ==========================================================================
+   Achievements
+   ========================================================================== */
+.achv-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+@media (max-width:1000px){ .achv-grid{ grid-template-columns:repeat(2,1fr);} }
+@media (max-width:560px){ .achv-grid{ grid-template-columns:1fr;} }
+.achv-card{
+  padding:24px 18px; text-align:center; border-radius:14px; background:var(--c-panel); border:1px solid var(--c-panel-border);
+  transition:all .35s var(--ease-cinematic); position:relative; overflow:hidden;
+}
+.achv-card i{ font-size:1.8rem; margin-bottom:12px; color:var(--c-grey); }
+.achv-card p{ font-size:.92rem; margin-bottom:4px; }
+.achv-card small{ color:var(--c-grey-dim); font-size:.72rem; }
+.achv-card.unlocked{ border-color:rgba(255,30,60,.5); }
+.achv-card.unlocked i{ color:var(--c-red); }
+.achv-card.unlocked:hover{ transform:translateY(-6px); box-shadow:0 14px 34px rgba(255,30,60,.3); }
+.achv-card.rare{ border-color:#ffd23c; }
+.achv-card.rare i{ color:#ffd23c; }
+.rare-tag{ font-family:var(--font-mono); font-size:.62rem; letter-spacing:.2em; color:#ffd23c; }
+.achv-card.locked{ opacity:.45; filter:grayscale(1); }
+.achv-card.locked.unlocked-now{ opacity:1; filter:none; border-color:var(--c-red); animation:achvUnlock .8s var(--ease-spring); }
+@keyframes achvUnlock{ 0%{ transform:scale(.8); } 60%{ transform:scale(1.06);} 100%{ transform:scale(1);} }
+
+/* ==========================================================================
+   Timeline
+   ========================================================================== */
+.timeline{ position:relative; padding-left:32px; display:flex; flex-direction:column; gap:34px; }
+.timeline::before{ content:''; position:absolute; left:6px; top:0; bottom:0; width:2px; background:linear-gradient(to bottom, var(--c-red), transparent); }
+.timeline-item{ position:relative; }
+.timeline-dot{ position:absolute; left:-32px; top:6px; width:14px; height:14px; border-radius:50%; background:var(--c-red); box-shadow:0 0 12px var(--c-red); }
+.timeline-dot.pulse{ animation:orbPulseSmall 1.8s infinite; }
+@keyframes orbPulseSmall{ 0%{ box-shadow:0 0 0 0 rgba(255,30,60,.6);} 100%{ box-shadow:0 0 0 14px rgba(255,30,60,0);} }
+.timeline-date{ font-family:var(--font-mono); color:var(--c-red-soft); font-size:.78rem; letter-spacing:.15em; }
+.timeline-content h3{ margin:8px 0; font-size:1.1rem; }
+.timeline-content p{ color:var(--c-grey); font-size:.92rem; line-height:1.6; }
+
+/* ==========================================================================
+   Portfolio / Video grid
+   ========================================================================== */
+.portfolio-grid,.video-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+.video-grid{ grid-template-columns:repeat(3,1fr); }
+@media (max-width:1000px){ .portfolio-grid{ grid-template-columns:repeat(2,1fr);} .video-grid{ grid-template-columns:repeat(2,1fr);} }
+@media (max-width:600px){ .portfolio-grid,.video-grid{ grid-template-columns:1fr;} }
+
+.portfolio-card,.video-card{ border-radius:14px; overflow:hidden; background:var(--c-panel); border:1px solid var(--c-panel-border); transition:transform .4s var(--ease-cinematic), box-shadow .4s; }
+.portfolio-card:hover,.video-card:hover{ box-shadow:0 20px 50px rgba(255,30,60,.25); }
+.portfolio-thumb,.video-thumb{
+  height:180px; display:flex; align-items:center; justify-content:center; font-size:2.2rem; color:#fff;
+  position:relative; overflow:hidden;
+}
+.portfolio-thumb::after,.video-thumb::after{
+  content:''; position:absolute; inset:0; background:linear-gradient(120deg,transparent 40%, rgba(255,255,255,.15) 50%, transparent 60%);
+  transform:translateX(-140%); transition:transform .6s;
+}
+.portfolio-card:hover .portfolio-thumb::after,.video-card:hover .video-thumb::after{ transform:translateX(140%); }
+.gd-1{ background:linear-gradient(135deg,#3a0d10,#7a0012); }
+.gd-2{ background:linear-gradient(135deg,#4a0410,#ff1e3c33); }
+.gd-3{ background:linear-gradient(135deg,#2a0a12,#690012); }
+.gd-4{ background:linear-gradient(135deg,#1a0508,#ff1e3c22); }
+.v-1{ background:linear-gradient(135deg,#000,#7a0012); }
+.v-2{ background:linear-gradient(135deg,#12040a,#ff1e3c33); }
+.v-3{ background:linear-gradient(135deg,#0a0305,#4a0410); }
+.portfolio-info{ padding:16px 18px; }
+.portfolio-info h4{ font-size:.98rem; }
+.portfolio-info span{ font-family:var(--font-mono); font-size:.72rem; color:var(--c-grey); }
+
+/* ==========================================================================
+   Gallery swiper
+   ========================================================================== */
+.gallery-swiper{ padding-bottom:50px; }
+.gallery-slide{
+  height:260px; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
+  font-size:2rem; color:#fff; border:1px solid var(--c-panel-border);
+}
+.gallery-slide span{ font-family:var(--font-mono); font-size:.85rem; letter-spacing:.05em; }
+.g-tech{ background:linear-gradient(160deg,#1a0408,#690012); }
+.g-multi{ background:linear-gradient(160deg,#230509,#7a0012); }
+.g-tkj{ background:linear-gradient(160deg,#12040a,#4a0410); }
+.g-design{ background:linear-gradient(160deg,#2a0610,#ff1e3c22); }
+.g-edit{ background:linear-gradient(160deg,#0d0305,#3a0d10); }
+.swiper-pagination-bullet{ background:var(--c-red-soft); opacity:.4; }
+.swiper-pagination-bullet-active{ opacity:1; background:var(--c-red); box-shadow:0 0 8px var(--c-red); }
+.swiper-button-prev,.swiper-button-next{ color:var(--c-red) !important; }
+
+/* ==========================================================================
+   Certificates
+   ========================================================================== */
+.cert-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+@media (max-width:1000px){ .cert-grid{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:560px){ .cert-grid{ grid-template-columns:1fr; } }
+.cert-card{ background:var(--c-panel); border:1px solid var(--c-panel-border); border-radius:14px; padding:26px; text-align:center; transition:all .35s; }
+.cert-card:hover{ transform:translateY(-6px); box-shadow:0 16px 40px rgba(255,30,60,.25); }
+.cert-card i{ font-size:1.8rem; color:var(--c-red); margin-bottom:12px; }
+.cert-card h4{ font-size:.95rem; margin-bottom:8px; }
+.cert-card span{ font-family:var(--font-mono); font-size:.7rem; color:#3cff8a; }
+
+/* ==========================================================================
+   Terminal
+   ========================================================================== */
+.terminal-window{ padding:0; overflow:hidden; }
+.terminal-bar{ display:flex; align-items:center; gap:8px; padding:12px 16px; background:rgba(255,255,255,.03); border-bottom:1px solid var(--c-panel-border); }
+.terminal-bar .dot{ width:11px; height:11px; border-radius:50%; }
+.dot.red{ background:#ff5f57; } .dot.yellow{ background:#febc2e; } .dot.green{ background:#28c840; }
+.terminal-title{ margin-left:10px; font-family:var(--font-mono); font-size:.75rem; color:var(--c-grey); }
+.terminal-body{ height:320px; overflow-y:auto; padding:18px 20px; font-family:var(--font-mono); font-size:.85rem; line-height:1.7; }
+.terminal-body p{ margin:0 0 4px; white-space:pre-wrap; }
+.terminal-body .cmd-echo{ color:var(--c-red-soft); }
+.terminal-body .cmd-out{ color:var(--c-grey); }
+.terminal-body .cmd-err{ color:#ff5f57; }
+.terminal-input-row{ display:flex; align-items:center; gap:10px; padding:14px 20px; border-top:1px solid var(--c-panel-border); }
+.terminal-prompt{ font-family:var(--font-mono); color:var(--c-red); font-size:.85rem; }
+#terminal-input{ flex:1; background:transparent; border:none; outline:none; color:#fff; font-family:var(--font-mono); font-size:.9rem; }
+
+/* ==========================================================================
+   Contact
+   ========================================================================== */
+.contact-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-bottom:30px; }
+@media (max-width:1000px){ .contact-grid{ grid-template-columns:repeat(2,1fr);} }
+@media (max-width:560px){ .contact-grid{ grid-template-columns:1fr;} }
+.contact-card{
+  display:flex; flex-direction:column; align-items:center; gap:8px; padding:32px 18px; text-align:center;
+  background:var(--c-panel); border:1px solid var(--c-panel-border); border-radius:16px; transition:all .35s var(--ease-cinematic);
+}
+.contact-card i{ font-size:1.8rem; color:var(--c-red); }
+.contact-card span{ font-family:var(--font-display); font-size:.95rem; }
+.contact-card small{ color:var(--c-grey); font-family:var(--font-mono); font-size:.72rem; }
+.contact-card:hover{ transform:translateY(-8px); box-shadow:0 20px 50px rgba(255,30,60,.3); border-color:var(--c-red); }
+
+.map-panel{ padding:20px; }
+.map-frame{ width:100%; height:320px; border:0; border-radius:10px; filter:grayscale(.3) invert(.92) contrast(.9); }
+
+/* About */
+.about-section{ padding-top:60px; }
+.about-panel{ max-width:900px; margin:0 auto; text-align:center; }
+.about-text{ color:var(--c-grey); font-size:1.05rem; line-height:1.8; }
+
+/* ==========================================================================
+   Music player
+   ========================================================================== */
+.music-player{
+  position:fixed; left:22px; bottom:22px; z-index:850; width:320px; padding:16px 18px;
+  background:var(--c-panel-strong); border:1px solid var(--c-panel-border); border-radius:16px;
+  backdrop-filter:blur(18px); box-shadow:0 14px 40px rgba(0,0,0,.4); transition:all .4s var(--ease-cinematic);
+}
+.music-player.minimized{ width:64px; height:64px; padding:0; overflow:hidden; border-radius:50%; }
+.music-player.minimized .music-info,.music-player.minimized .music-controls,.music-player.minimized .music-volume,.music-player.minimized #music-visualizer{ display:none; }
+#music-visualizer{ width:100%; height:36px; display:block; margin-bottom:10px; opacity:.85; }
+.music-info{ display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.music-cover{ width:38px; height:38px; border-radius:50%; background:radial-gradient(circle,var(--c-red-deep),#000); display:flex; align-items:center; justify-content:center; color:var(--c-red-soft); }
+.spinning{ animation:spinSlow 4s linear infinite; }
+.music-meta{ display:flex; flex-direction:column; overflow:hidden; }
+.music-title{ font-size:.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.music-artist{ font-size:.68rem; color:var(--c-grey); }
+.music-controls{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.music-controls button{ font-size:.95rem; color:var(--c-grey); transition:color .25s, transform .25s; padding:6px; }
+.music-controls button:hover{ color:var(--c-red); transform:scale(1.15); }
+#music-play{ width:38px; height:38px; border-radius:50%; background:var(--c-red); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 0 16px rgba(255,30,60,.5); }
+#music-play:hover{ color:#fff; }
+.music-controls button.active-toggle{ color:var(--c-red); }
+.music-volume{ display:flex; align-items:center; gap:10px; color:var(--c-grey); }
+.music-volume input[type=range]{ flex:1; accent-color:var(--c-red); }
+.music-toggle{ position:absolute; top:8px; right:10px; color:var(--c-grey); font-size:.75rem; }
+.music-player.minimized .music-toggle{ position:static; width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+
+/* ==========================================================================
+   Dev console
+   ========================================================================== */
+.dev-console{
+  position:fixed; top:calc(var(--nav-h) + 12px); right:22px; z-index:950; width:280px;
+  background:var(--c-panel-strong); border:1px solid var(--c-red); border-radius:14px; padding:0;
+  box-shadow:0 20px 50px rgba(255,30,60,.25); backdrop-filter:blur(18px);
+  transform:translateY(-16px) scale(.96); opacity:0; pointer-events:none; transition:all .35s var(--ease-spring);
+}
+.dev-console.open{ transform:translateY(0) scale(1); opacity:1; pointer-events:auto; }
+.dev-console-head{ display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1px solid rgba(255,30,60,.3); font-family:var(--font-mono); font-size:.75rem; letter-spacing:.1em; color:var(--c-red-soft); }
+.dev-console-body{ padding:14px 16px; font-family:var(--font-mono); font-size:.78rem; color:var(--c-grey); display:flex; flex-direction:column; gap:8px; }
+.dev-console-body b{ color:#fff; }
+.dev-hint{ font-size:.68rem; margin-top:4px; }
+.dev-hint kbd{ background:rgba(255,255,255,.1); padding:2px 6px; border-radius:4px; }
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+.footer{ position:relative; padding:70px clamp(18px,5vw,64px) 30px; border-top:1px solid rgba(255,30,60,.15); background:rgba(4,3,5,.6); }
+.footer-grid{ display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:36px; max-width:1360px; margin:0 auto; }
+@media (max-width:800px){ .footer-grid{ grid-template-columns:1fr 1fr; } }
+.footer-desc{ color:var(--c-grey); font-size:.88rem; margin-top:12px; max-width:280px; }
+.footer-links h5{ color:var(--c-grey); font-size:.72rem; letter-spacing:.15em; margin-bottom:14px; font-family:var(--font-mono); }
+.footer-links a,.footer-links p{ display:block; color:var(--c-grey); font-size:.85rem; margin-bottom:10px; transition:color .25s; }
+.footer-links a:hover{ color:var(--c-red-soft); }
+.dot-online{ display:inline-block; width:7px; height:7px; border-radius:50%; background:#3cff8a; box-shadow:0 0 8px #3cff8a; margin-right:6px; }
+.footer-bottom{ max-width:1360px; margin:40px auto 0; padding-top:24px; border-top:1px solid rgba(255,255,255,.08); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:.78rem; color:var(--c-grey-dim); }
+.footer-bottom i{ color:var(--c-red); margin:0 4px; }
+
+/* ==========================================================================
+   Toast custom accent (Toastify default overridden lightly)
+   ========================================================================== */
+.toastify{ background:var(--c-panel-strong) !important; border:1px solid var(--c-red) !important; box-shadow:0 10px 34px rgba(255,30,60,.35) !important; font-family:var(--font-body) !important; backdrop-filter:blur(14px); }
+
+/* ==========================================================================
+   Reduced motion
+   ========================================================================== */
+@media (prefers-reduced-motion:reduce){
+  *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+}
+
+/* ==========================================================================
+   Mobile-specific refinement
+   ========================================================================== */
+@media (max-width:820px){
+  .hero-inner{ grid-template-columns:1fr; text-align:center; gap:40px; }
+  .hero-cta,.hero-status-chips{ justify-content:center; }
+  .hero-desc{ margin-left:auto; margin-right:auto; }
+  .profile-photo-wrap{ width:210px; height:210px; }
+  .profile-ring.r1{ width:260px; height:260px; }
+  .profile-ring.r2{ width:300px; height:300px; }
+  .profile-scan{ width:210px; height:210px; top:calc(50% - 105px); }
+  .music-player{ width:calc(100vw - 40px); left:20px; }
+  .noir-widget{ right:16px; bottom:96px; }
+  .section{ padding:110px 18px 20px; }
+  .dev-console{ right:12px; left:12px; width:auto; }
+}
+
+</style>
+<link rel="icon" href="data:,">
+</head>
+<body>
+
+<!-- ============ NOISE / CRT / SCANLINE OVERLAYS ============ -->
+<div class="fx-noise" aria-hidden="true"></div>
+<div class="fx-scanline" aria-hidden="true"></div>
+<div class="fx-vignette" aria-hidden="true"></div>
+<div class="crt-flicker" aria-hidden="true"></div>
+
+<!-- ============ CUSTOM CURSOR ============ -->
+<div class="cursor-dot" aria-hidden="true"></div>
+<div class="cursor-ring" aria-hidden="true"></div>
+
+<!-- ============ BACKGROUND LAYERS ============ -->
+<canvas id="bg-particles" aria-hidden="true"></canvas>
+<canvas id="bg-matrix" aria-hidden="true"></canvas>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-aurora" aria-hidden="true"></div>
+<div class="bg-radar" aria-hidden="true">
+  <div class="radar-sweep"></div>
+</div>
+
+<!-- ============ BOOT SCREEN ============ -->
+<div id="boot-screen">
+  <div class="boot-frame">
+    <div class="boot-corner tl"></div>
+    <div class="boot-corner tr"></div>
+    <div class="boot-corner bl"></div>
+    <div class="boot-corner br"></div>
+
+    <div class="boot-logo">
+      <span class="boot-logo-glitch" data-text="RUDI SYSTEM.EXE">RUDI SYSTEM.EXE</span>
+      <p class="boot-sub">NEURAL INTERFACE — NOIR CORE</p>
+    </div>
+
+    <div class="boot-log" id="boot-log"></div>
+
+    <div class="boot-progress-wrap">
+      <div class="boot-progress-bar"><div class="boot-progress-fill" id="boot-progress-fill"></div></div>
+      <div class="boot-progress-meta">
+        <span id="boot-progress-label">INITIALIZING</span>
+        <span id="boot-progress-pct">0%</span>
+      </div>
+    </div>
+
+    <button id="boot-skip" class="boot-skip">SKIP BOOT »</button>
+  </div>
+</div>
+
+<!-- ============ SHUTDOWN OVERLAY ============ -->
+<div id="shutdown-screen">
+  <p class="shutdown-line">Goodbye Rudi.</p>
+  <p class="shutdown-line delay">Until Next Login.</p>
+</div>
+
+<!-- ============ NAVBAR ============ -->
+<header class="navbar" id="navbar">
+  <div class="nav-brand">
+    <span class="nav-brand-dot"></span>
+    <span class="nav-brand-text">RUDI<span class="accent">SYSTEM</span>.EXE</span>
+  </div>
+
+  <nav class="nav-links" id="nav-links">
+    <a href="#hero" class="nav-link active" data-nav>Home</a>
+    <a href="#dashboard" class="nav-link" data-nav>Dashboard</a>
+    <a href="#skills" class="nav-link" data-nav>Skills</a>
+    <a href="#quest" class="nav-link" data-nav>Quest</a>
+    <a href="#portfolio" class="nav-link" data-nav>Portfolio</a>
+    <a href="#gallery" class="nav-link" data-nav>Gallery</a>
+    <a href="#certificates" class="nav-link" data-nav>Certs</a>
+    <a href="#terminal" class="nav-link" data-nav>Terminal</a>
+    <a href="#contact" class="nav-link" data-nav>Contact</a>
+  </nav>
+
+  <div class="nav-actions">
+    <button class="devmode-toggle" id="devmode-toggle" title="Toggle Developer Mode">
+      <i class="fa-solid fa-code"></i><span>DEV</span>
+    </button>
+    <button class="nav-burger" id="nav-burger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ NOIR AI WIDGET ============ -->
+<div class="noir-widget" id="noir-widget">
+  <div class="noir-bubble" id="noir-bubble">
+    <p id="noir-text">Menginisialisasi NOIR core...</p>
+  </div>
+  <button class="noir-orb" id="noir-orb" title="Panggil NOIR">
+    <span class="noir-orb-ring"></span>
+    <span class="noir-orb-core"></span>
+    <span class="noir-orb-pulse"></span>
+  </button>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<main id="app">
+
+  <!-- ============ HERO ============ -->
+  <section id="hero" class="section hero">
+    <div class="hero-hud-frame">
+      <span class="hud-corner tl"></span><span class="hud-corner tr"></span>
+      <span class="hud-corner bl"></span><span class="hud-corner br"></span>
+    </div>
+
+    <div class="hero-inner">
+      <div class="hero-text">
+        <p class="eyebrow"><span class="eyebrow-blink"></span> SYSTEM ONLINE — SESSION #<span id="session-id">0001</span></p>
+        <h1 class="hero-title">
+          <span class="glitch" data-text="RUDI">RUDI</span>
+          <span class="hero-title-sub">SYSTEM<span class="accent">.EXE</span></span>
+        </h1>
+        <h2 class="hero-role"><span id="typed-role"></span></h2>
+        <p class="hero-desc">
+          Sebuah antarmuka neural yang dirancang oleh <strong>NOIR</strong> untuk memetakan seluruh kemampuan,
+          proyek, dan progres dari operator bernama <strong>Rudi</strong>. Gulir ke bawah untuk masuk ke dashboard sistem.
+        </p>
+        <div class="hero-cta">
+          <a href="#dashboard" class="btn btn-primary magnetic"><i class="fa-solid fa-power-off"></i> Masuk Sistem</a>
+          <a href="#terminal" class="btn btn-ghost magnetic"><i class="fa-solid fa-terminal"></i> Buka Terminal</a>
+        </div>
+        <div class="hero-status-chips">
+          <div class="chip"><i class="fa-solid fa-signal"></i> ONLINE</div>
+          <div class="chip">LV. <span id="hero-level">7</span></div>
+          <div class="chip">RANK <span id="hero-rank">B+</span></div>
+        </div>
+      </div>
+
+      <div class="hero-profile">
+        <div class="profile-ring r1"></div>
+        <div class="profile-ring r2"></div>
+        <div class="profile-scan"></div>
+        <div class="profile-photo-wrap" id="profile-tilt">
+          <!-- Ganti file assets/img/profile.svg dengan foto asli (boleh .jpg/.png, sesuaikan ekstensi di sini) untuk mengubah foto profil -->
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImJnIiBjeD0iNTAlIiBjeT0iNDIlIiByPSI3MCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMWEwNTA1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iNjAlIiBzdG9wLWNvbG9yPSIjMGEwNTA1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA1MDMwMyIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZmFjZSIgeDE9IjAlIiB5MT0iMCUiIHgyPSIwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjM2EwZDBkIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzE2MDQwNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0icmltIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmMWUzYyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNmZjVjN2EiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJnbG93IiB4PSItNjAlIiB5PSItNjAlIiB3aWR0aD0iMjIwJSIgaGVpZ2h0PSIyMjAlIj4KICAgICAgPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iNiIgcmVzdWx0PSJiIi8+CiAgICAgIDxmZU1lcmdlPgogICAgICAgIDxmZU1lcmdlTm9kZSBpbj0iYiIvPgogICAgICAgIDxmZU1lcmdlTm9kZSBpbj0iU291cmNlR3JhcGhpYyIvPgogICAgICA8L2ZlTWVyZ2U+CiAgICA8L2ZpbHRlcj4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9InVybCgjYmcpIi8+CiAgPGcgZmlsdGVyPSJ1cmwoI2dsb3cpIj4KICAgIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTUwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZjFlM2MiIHN0cm9rZS13aWR0aD0iMSIgb3BhY2l0eT0iMC4zNSIvPgogICAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmMWUzYyIgc3Ryb2tlLXdpZHRoPSIwLjUiIG9wYWNpdHk9IjAuMjUiIHN0cm9rZS1kYXNoYXJyYXk9IjQgNiIvPgogIDwvZz4KICA8IS0tIHNpbGhvdWV0dGUgYnVzdCAtLT4KICA8ZyBmaWx0ZXI9InVybCgjZ2xvdykiPgogICAgPHBhdGggZD0iTTIwMCAxMjAgQyAxNjUgMTIwIDE0MCAxNDggMTQwIDE4NSBDIDE0MCAyMTUgMTU1IDIzNSAxNzAgMjQ1IEMgMTMwIDI1OCA5NSAyODUgOTAgMzM1IEwgMzEwIDMzNSBDIDMwNSAyODUgMjcwIDI1OCAyMzAgMjQ1IEMgMjQ1IDIzNSAyNjAgMjE1IDI2MCAxODUgQyAyNjAgMTQ4IDIzNSAxMjAgMjAwIDEyMCBaIiBmaWxsPSJ1cmwoI2ZhY2UpIiBzdHJva2U9InVybCgjcmltKSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8cGF0aCBkPSJNMTYwIDE3NSBDIDE2MCAxNTAgMTc4IDEzMiAyMDAgMTMyIEMgMjIyIDEzMiAyNDAgMTUwIDI0MCAxNzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmMWUzYyIgc3Ryb2tlLXdpZHRoPSIxLjIiIG9wYWNpdHk9IjAuNiIvPgogIDwvZz4KICA8IS0tIHNjYW4gbGluZSAtLT4KICA8cmVjdCB4PSI2MCIgeT0iMTk2IiB3aWR0aD0iMjgwIiBoZWlnaHQ9IjMiIGZpbGw9IiNmZjFlM2MiIG9wYWNpdHk9IjAuNSIvPgogIDwhLS0gSFVEIHRpY2tzIC0tPgogIDxnIHN0cm9rZT0iI2ZmMWUzYyIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNyI+CiAgICA8bGluZSB4MT0iMjAwIiB5MT0iNDUiIHgyPSIyMDAiIHkyPSI2NSIvPgogICAgPGxpbmUgeDE9IjIwMCIgeTE9IjMzNSIgeDI9IjIwMCIgeTI9IjM1NSIvPgogICAgPGxpbmUgeDE9IjQ1IiB5MT0iMjAwIiB4Mj0iNjUiIHkyPSIyMDAiLz4KICAgIDxsaW5lIHgxPSIzMzUiIHkxPSIyMDAiIHgyPSIzNTUiIHkyPSIyMDAiLz4KICA8L2c+CiAgPHRleHQgeD0iMjAwIiB5PSIzODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJDb3VyaWVyIE5ldywgbW9ub3NwYWNlIiBmb250LXNpemU9IjExIiBsZXR0ZXItc3BhY2luZz0iMyIgZmlsbD0iI2ZmNWM3YSIgb3BhY2l0eT0iMC44Ij5JREVOVElUWSAvLyBSVURJLkVYRTwvdGV4dD4KPC9zdmc+Cg==" alt="Rudi" class="profile-photo" id="profile-photo">
+          <div class="profile-glow"></div>
+        </div>
+        <div class="profile-tag">
+          <span class="profile-tag-dot"></span> IDENTITY CONFIRMED
+        </div>
+        <div class="profile-scanline-label">AI DETECTION: HUMAN — TRUST 99.8%</div>
+      </div>
+    </div>
+
+    <div class="scroll-cue">
+      <span>SCROLL TO ACCESS DASHBOARD</span>
+      <i class="fa-solid fa-chevron-down"></i>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section id="dashboard" class="section">
+    <div class="section-head" data-reveal>
+      <p class="section-eyebrow">// MODULE 01</p>
+      <h2 class="section-title">SYSTEM DASHBOARD</h2>
+      <p class="section-desc">Telemetri langsung dari core NOIR yang memantau status operator secara real-time.</p>
+    </div>
+
+    <div class="dash-grid" data-reveal>
+      <div class="panel dash-clock">
+        <div class="panel-corners"></div>
+        <p class="panel-label"><i class="fa-solid fa-clock"></i> LOCAL TIME</p>
+        <div class="dash-time" id="dash-clock">00:00:00</div>
+        <div class="dash-date" id="dash-date">—</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-corners"></div>
+        <p class="panel-label"><i class="fa-solid fa-cloud-sun"></i> WEATHER</p>
+        <div class="dash-weather">
+          <i class="fa-solid fa-cloud-moon dash-weather-icon"></i>
+          <div>
+            <div class="dash-weather-temp">27°C</div>
+            <div class="dash-weather-desc">Berawan · Banjarmasin</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-corners"></div>
+        <p class="panel-label"><i class="fa-solid fa-microchip"></i> CPU USAGE</p>
+        <div class="ring-stat" data-value="42" data-suffix="%">
+          <svg viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="42"/><circle class="ring-fg" cx="50" cy="50" r="42"/></svg>
+          <span class="ring-value">0%</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-corners"></div>
+        <p class="panel-label"><i class="fa-solid fa-memory"></i> RAM USAGE</p>
+        <div class="ring-stat" data-value="63" data-suffix="%">
+          <svg viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="42"/><circle class="ring-fg" cx="50" cy="50" r="42"/></svg>
+          <span class="ring-value">0%</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-corners"></div>
+        <p class="panel-label"><i class="fa-solid fa-display"></i> GPU LOAD</p>
+        <div class="ring-stat" data-value="58" data-suffix="%">
+          <svg viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="42"/><circle class="ring-fg" cx="50" cy="50" r="42"/></svg>
+          <span class="ring-value">0%</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-corners"></div>
+        <p class="panel-label"><i class="fa-solid fa-battery-three-quarters"></i> BATTERY</p>
+        <div class="bar-stat"><div class="bar-stat-fill" data-value="87"></div></div>
+        <p class="bar-stat-num" data-num="87">0%</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-corners"></div>
+        <p class="panel-label"><i class="fa-solid fa-wifi"></i> NETWORK</p>
+        <div class="dash-network">
+          <span class="net-bar" style="--i:1"></span><span class="net-bar" style="--i:2"></span>
+          <span class="net-bar" style="--i:3"></span><span class="net-bar" style="--i:4"></span>
+          <span class="net-bar" style="--i:5"></span>
+        </div>
+        <p class="dash-network-label">STABLE · 128ms</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-corners"></div>
+        <p class="panel-label"><i class="fa-solid fa-gauge-high"></i> FPS</p>
+        <div class="dash-fps" id="dash-fps">60</div>
+        <p class="dash-fps-label">RENDER STABLE</p>
+      </div>
+
+      <div class="panel dash-wide">
+        <div class="panel-corners"></div>
+        <p class="panel-label"><i class="fa-solid fa-face-smile-beam"></i> BIO-EMOTIONAL STATE</p>
+        <div class="mini-bars">
+          <div class="mini-bar"><span>Mood</span><div class="mbar"><i data-value="88"></i></div><b data-num="88">0%</b></div>
+          <div class="mini-bar"><span>Energy</span><div class="mbar"><i data-value="35"></i></div><b data-num="35">0%</b></div>
+          <div class="mini-bar"><span>Productivity</span><div class="mbar"><i data-value="76"></i></div><b data-num="76">0%</b></div>
+          <div class="mini-bar"><span>Creativity</span><div class="mbar"><i data-value="94"></i></div><b data-num="94">0%</b></div>
+        </div>
+      </div>
+
+      <div class="panel dash-wide">
+        <div class="panel-corners"></div>
+        <p class="panel-label"><i class="fa-solid fa-brain"></i> CORE SKILLS</p>
+        <div class="mini-bars">
+          <div class="mini-bar"><span>Graphic Design</span><div class="mbar"><i data-value="90"></i></div><b data-num="90">0%</b></div>
+          <div class="mini-bar"><span>Video Editing</span><div class="mbar"><i data-value="85"></i></div><b data-num="85">0%</b></div>
+          <div class="mini-bar"><span>Coding</span><div class="mbar"><i data-value="65"></i></div><b data-num="65">0%</b></div>
+          <div class="mini-bar"><span>Networking (TKJ)</span><div class="mbar"><i data-value="80"></i></div><b data-num="80">0%</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHARACTER STATUS ============ -->
+  <section id="status" class="section">
+    <div class="section-head" data-reveal>
+      <p class="section-eyebrow">// MODULE 02</p>
+      <h2 class="section-title">CHARACTER STATUS</h2>
+      <p class="section-desc">Lembar status operator — level, EXP, dan rank yang tercatat oleh NOIR.</p>
+    </div>
+
+    <div class="status-grid" data-reveal>
+      <div class="panel status-card">
+        <div class="panel-corners"></div>
+        <div class="status-avatar">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImJnIiBjeD0iNTAlIiBjeT0iNDIlIiByPSI3MCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMWEwNTA1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iNjAlIiBzdG9wLWNvbG9yPSIjMGEwNTA1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA1MDMwMyIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZmFjZSIgeDE9IjAlIiB5MT0iMCUiIHgyPSIwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjM2EwZDBkIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzE2MDQwNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0icmltIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmMWUzYyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNmZjVjN2EiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJnbG93IiB4PSItNjAlIiB5PSItNjAlIiB3aWR0aD0iMjIwJSIgaGVpZ2h0PSIyMjAlIj4KICAgICAgPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iNiIgcmVzdWx0PSJiIi8+CiAgICAgIDxmZU1lcmdlPgogICAgICAgIDxmZU1lcmdlTm9kZSBpbj0iYiIvPgogICAgICAgIDxmZU1lcmdlTm9kZSBpbj0iU291cmNlR3JhcGhpYyIvPgogICAgICA8L2ZlTWVyZ2U+CiAgICA8L2ZpbHRlcj4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9InVybCgjYmcpIi8+CiAgPGcgZmlsdGVyPSJ1cmwoI2dsb3cpIj4KICAgIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTUwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZjFlM2MiIHN0cm9rZS13aWR0aD0iMSIgb3BhY2l0eT0iMC4zNSIvPgogICAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmMWUzYyIgc3Ryb2tlLXdpZHRoPSIwLjUiIG9wYWNpdHk9IjAuMjUiIHN0cm9rZS1kYXNoYXJyYXk9IjQgNiIvPgogIDwvZz4KICA8IS0tIHNpbGhvdWV0dGUgYnVzdCAtLT4KICA8ZyBmaWx0ZXI9InVybCgjZ2xvdykiPgogICAgPHBhdGggZD0iTTIwMCAxMjAgQyAxNjUgMTIwIDE0MCAxNDggMTQwIDE4NSBDIDE0MCAyMTUgMTU1IDIzNSAxNzAgMjQ1IEMgMTMwIDI1OCA5NSAyODUgOTAgMzM1IEwgMzEwIDMzNSBDIDMwNSAyODUgMjcwIDI1OCAyMzAgMjQ1IEMgMjQ1IDIzNSAyNjAgMjE1IDI2MCAxODUgQyAyNjAgMTQ4IDIzNSAxMjAgMjAwIDEyMCBaIiBmaWxsPSJ1cmwoI2ZhY2UpIiBzdHJva2U9InVybCgjcmltKSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8cGF0aCBkPSJNMTYwIDE3NSBDIDE2MCAxNTAgMTc4IDEzMiAyMDAgMTMyIEMgMjIyIDEzMiAyNDAgMTUwIDI0MCAxNzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmMWUzYyIgc3Ryb2tlLXdpZHRoPSIxLjIiIG9wYWNpdHk9IjAuNiIvPgogIDwvZz4KICA8IS0tIHNjYW4gbGluZSAtLT4KICA8cmVjdCB4PSI2MCIgeT0iMTk2IiB3aWR0aD0iMjgwIiBoZWlnaHQ9IjMiIGZpbGw9IiNmZjFlM2MiIG9wYWNpdHk9IjAuNSIvPgogIDwhLS0gSFVEIHRpY2tzIC0tPgogIDxnIHN0cm9rZT0iI2ZmMWUzYyIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNyI+CiAgICA8bGluZSB4MT0iMjAwIiB5MT0iNDUiIHgyPSIyMDAiIHkyPSI2NSIvPgogICAgPGxpbmUgeDE9IjIwMCIgeTE9IjMzNSIgeDI9IjIwMCIgeTI9IjM1NSIvPgogICAgPGxpbmUgeDE9IjQ1IiB5MT0iMjAwIiB4Mj0iNjUiIHkyPSIyMDAiLz4KICAgIDxsaW5lIHgxPSIzMzUiIHkxPSIyMDAiIHgyPSIzNTUiIHkyPSIyMDAiLz4KICA8L2c+CiAgPHRleHQgeD0iMjAwIiB5PSIzODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJDb3VyaWVyIE5ldywgbW9ub3NwYWNlIiBmb250LXNpemU9IjExIiBsZXR0ZXItc3BhY2luZz0iMyIgZmlsbD0iI2ZmNWM3YSIgb3BhY2l0eT0iMC44Ij5JREVOVElUWSAvLyBSVURJLkVYRTwvdGV4dD4KPC9zdmc+Cg==" alt="Rudi">
+        </div>
+        <h3 class="status-name">RUDI</h3>
+        <p class="status-title">"Sang Perebah Kreatif"</p>
+
+        <div class="status-row"><span>LEVEL</span><b id="status-level">7</b></div>
+        <div class="exp-bar"><div class="exp-fill" id="exp-fill" style="width:64%"></div></div>
+        <p class="exp-label"><span id="exp-current">6,400</span> / <span id="exp-max">10,000</span> EXP</p>
+
+        <div class="status-row"><span>RANK</span><b id="status-rank">B+</b></div>
+        <div class="status-row"><span>CLASS</span><b>Visual Creator</b></div>
+        <div class="status-row"><span>HOBBY</span><b>Rebahan 😴</b></div>
+      </div>
+
+      <div class="panel status-chart-panel">
+        <div class="panel-corners"></div>
+        <p class="panel-label"><i class="fa-solid fa-diagram-project"></i> SKILL RADAR</p>
+        <canvas id="chart-radar"></canvas>
+      </div>
+
+      <div class="panel status-chart-panel">
+        <div class="panel-corners"></div>
+        <p class="panel-label"><i class="fa-solid fa-chart-line"></i> WEEKLY PROGRESS</p>
+        <canvas id="chart-weekly"></canvas>
+      </div>
+    </div>
+
+    <div class="ai-analytics" data-reveal>
+      <div class="panel analytics-card">
+        <div class="panel-corners"></div>
+        <p class="panel-label"><i class="fa-solid fa-bolt"></i> TODAY'S PRODUCTIVITY</p>
+        <div class="analytics-big">76%</div>
+        <p class="analytics-note">+8% dari kemarin</p>
+      </div>
+      <div class="panel analytics-card">
+        <div class="panel-corners"></div>
+        <p class="panel-label"><i class="fa-solid fa-palette"></i> TODAY'S CREATIVITY</p>
+        <div class="analytics-big">94%</div>
+        <p class="analytics-note">Peak performance</p>
+      </div>
+      <div class="panel analytics-card">
+        <div class="panel-corners"></div>
+        <p class="panel-label"><i class="fa-solid fa-layer-group"></i> MONTHLY PROGRESS</p>
+        <canvas id="chart-monthly"></canvas>
+      </div>
+      <div class="panel analytics-card">
+        <div class="panel-corners"></div>
+        <p class="panel-label"><i class="fa-solid fa-list-check"></i> PROJECT ANALYSIS</p>
+        <canvas id="chart-projects"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SKILL TREE ============ -->
+  <section id="skills" class="section">
+    <div class="section-head" data-reveal>
+      <p class="section-eyebrow">// MODULE 03</p>
+      <h2 class="section-title">SKILL TREE</h2>
+      <p class="section-desc">Cabang kemampuan yang telah dan sedang dibuka oleh operator.</p>
+    </div>
+
+    <div class="skilltree" data-reveal>
+      <div class="skill-branch">
+        <div class="skill-node unlocked"><i class="fa-solid fa-pen-nib"></i><span>Graphic Design</span></div>
+        <div class="skill-line"></div>
+        <div class="skill-node unlocked"><i class="fa-solid fa-swatchbook"></i><span>Branding &amp; Poster</span></div>
+        <div class="skill-line"></div>
+        <div class="skill-node unlocked glow-node"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Visual Identity</span></div>
+      </div>
+      <div class="skill-branch">
+        <div class="skill-node unlocked"><i class="fa-solid fa-film"></i><span>Video Editing</span></div>
+        <div class="skill-line"></div>
+        <div class="skill-node unlocked"><i class="fa-solid fa-clapperboard"></i><span>Motion Graphics</span></div>
+        <div class="skill-line"></div>
+        <div class="skill-node locked"><i class="fa-solid fa-cube"></i><span>3D Compositing</span></div>
+      </div>
+      <div class="skill-branch">
+        <div class="skill-node unlocked"><i class="fa-solid fa-photo-film"></i><span>Multimedia</span></div>
+        <div class="skill-line"></div>
+        <div class="skill-node unlocked"><i class="fa-solid fa-music"></i><span>Audio Mixing</span></div>
+        <div class="skill-line"></div>
+        <div class="skill-node locked"><i class="fa-solid fa-vr-cardboard"></i><span>Interactive Media</span></div>
+      </div>
+      <div class="skill-branch">
+        <div class="skill-node unlocked"><i class="fa-solid fa-network-wired"></i><span>TKJ / Jaringan</span></div>
+        <div class="skill-line"></div>
+        <div class="skill-node unlocked"><i class="fa-solid fa-server"></i><span>System Admin</span></div>
+        <div class="skill-line"></div>
+        <div class="skill-node locked"><i class="fa-solid fa-shield-halved"></i><span>Cyber Security</span></div>
+      </div>
+      <div class="skill-branch">
+        <div class="skill-node unlocked"><i class="fa-solid fa-microchip"></i><span>Tech Enthusiast</span></div>
+        <div class="skill-line"></div>
+        <div class="skill-node unlocked"><i class="fa-solid fa-code"></i><span>Coding Basics</span></div>
+        <div class="skill-line"></div>
+        <div class="skill-node locked"><i class="fa-solid fa-robot"></i><span>AI Engineering</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QUEST LOG ============ -->
+  <section id="quest" class="section">
+    <div class="section-head" data-reveal>
+      <p class="section-eyebrow">// MODULE 04</p>
+      <h2 class="section-title">QUEST LOG</h2>
+      <p class="section-desc">Misi aktif operator. Selesaikan quest untuk mendapatkan EXP.</p>
+    </div>
+
+    <div class="quest-tabs" data-reveal>
+      <button class="quest-tab active" data-tab="daily">Daily Quest</button>
+      <button class="quest-tab" data-tab="weekly">Weekly Quest</button>
+      <button class="quest-tab" data-tab="main">Main Mission</button>
+      <button class="quest-tab" data-tab="side">Side Mission</button>
+    </div>
+
+    <div class="quest-panels" data-reveal>
+      <div class="quest-panel active" data-panel="daily">
+        <div class="quest-item" data-exp="50">
+          <label class="quest-check"><input type="checkbox"><span></span></label>
+          <div class="quest-info"><p>Rebahan sambil brainstorming ide desain</p><small>+50 EXP</small></div>
+        </div>
+        <div class="quest-item" data-exp="80">
+          <label class="quest-check"><input type="checkbox"><span></span></label>
+          <div class="quest-info"><p>Export 1 project video editing</p><small>+80 EXP</small></div>
+        </div>
+        <div class="quest-item" data-exp="40">
+          <label class="quest-check"><input type="checkbox"><span></span></label>
+          <div class="quest-info"><p>Cek update teknologi terbaru</p><small>+40 EXP</small></div>
+        </div>
+      </div>
+
+      <div class="quest-panel" data-panel="weekly">
+        <div class="quest-item" data-exp="200">
+          <label class="quest-check"><input type="checkbox"><span></span></label>
+          <div class="quest-info"><p>Selesaikan 1 desain poster client</p><small>+200 EXP</small></div>
+        </div>
+        <div class="quest-item" data-exp="180">
+          <label class="quest-check"><input type="checkbox"><span></span></label>
+          <div class="quest-info"><p>Upload 1 video edit ke portfolio</p><small>+180 EXP</small></div>
+        </div>
+      </div>
+
+      <div class="quest-panel" data-panel="main">
+        <div class="quest-item" data-exp="500">
+          <label class="quest-check"><input type="checkbox"><span></span></label>
+          <div class="quest-info"><p>Membangun RUDI SYSTEM.EXE (website ini)</p><small>+500 EXP</small></div>
+        </div>
+      </div>
+
+      <div class="quest-panel" data-panel="side">
+        <div class="quest-item" data-exp="60">
+          <label class="quest-check"><input type="checkbox"><span></span></label>
+          <div class="quest-info"><p>Bantu teman edit tugas multimedia</p><small>+60 EXP</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ACHIEVEMENTS ============ -->
+  <section id="achievements" class="section">
+    <div class="section-head" data-reveal>
+      <p class="section-eyebrow">// MODULE 05</p>
+      <h2 class="section-title">ACHIEVEMENTS</h2>
+      <p class="section-desc">Lencana yang telah dan belum terkuak. Beberapa masih tersembunyi...</p>
+    </div>
+
+    <div class="achv-grid" data-reveal>
+      <div class="achv-card unlocked" data-achv="first-login">
+        <i class="fa-solid fa-door-open"></i><p>First Login</p><small>Buka RUDI SYSTEM.EXE pertama kali</small>
+      </div>
+      <div class="achv-card unlocked" data-achv="designer">
+        <i class="fa-solid fa-palette"></i><p>Visual Artisan</p><small>10+ desain grafis dibuat</small>
+      </div>
+      <div class="achv-card unlocked" data-achv="editor">
+        <i class="fa-solid fa-film"></i><p>Frame Weaver</p><small>10+ video diedit</small>
+      </div>
+      <div class="achv-card rare" data-achv="rare-net">
+        <i class="fa-solid fa-network-wired"></i><p class="rare-tag">RARE</p><p>Network Architect</p><small>Menguasai dasar TKJ</small>
+      </div>
+      <div class="achv-card locked" data-achv="hidden-1">
+        <i class="fa-solid fa-question"></i><p>???</p><small>Hidden Achievement</small>
+      </div>
+      <div class="achv-card locked secret" data-achv="secret-1">
+        <i class="fa-solid fa-lock"></i><p>Secret Achievement</p><small>Temukan cara membukanya...</small>
+      </div>
+      <div class="achv-card locked" data-achv="quest-master">
+        <i class="fa-solid fa-scroll"></i><p>Quest Master</p><small>Selesaikan semua quest aktif</small>
+      </div>
+      <div class="achv-card locked" data-achv="terminal-hacker">
+        <i class="fa-solid fa-terminal"></i><p>Terminal Adept</p><small>Gunakan 5 perintah terminal berbeda</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TIMELINE / EXPERIENCE ============ -->
+  <section id="experience" class="section">
+    <div class="section-head" data-reveal>
+      <p class="section-eyebrow">// MODULE 06</p>
+      <h2 class="section-title">SYSTEM LOG — EXPERIENCE</h2>
+      <p class="section-desc">Catatan riwayat perkembangan operator sepanjang waktu.</p>
+    </div>
+
+    <div class="timeline" data-reveal>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content panel">
+          <div class="panel-corners"></div>
+          <span class="timeline-date">2021</span>
+          <h3>Memulai Ketertarikan pada Teknologi</h3>
+          <p>Mulai eksplorasi perangkat keras &amp; jaringan dasar, awal dari jalur TKJ.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content panel">
+          <div class="panel-corners"></div>
+          <span class="timeline-date">2022</span>
+          <h3>Terjun ke Dunia Desain Grafis</h3>
+          <p>Belajar mandiri tools desain, mulai menerima project kecil-kecilan.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content panel">
+          <div class="panel-corners"></div>
+          <span class="timeline-date">2023</span>
+          <h3>Menguasai Video Editing &amp; Multimedia</h3>
+          <p>Mulai membuat konten video, motion graphics, dan eksperimen multimedia.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content panel">
+          <div class="panel-corners"></div>
+          <span class="timeline-date">2025</span>
+          <h3>Pendalaman Jaringan &amp; Sistem (TKJ)</h3>
+          <p>Fokus memperdalam konfigurasi jaringan, server, dan sistem komputer.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot pulse"></div>
+        <div class="timeline-content panel">
+          <div class="panel-corners"></div>
+          <span class="timeline-date">2026</span>
+          <h3>RUDI SYSTEM.EXE Diluncurkan</h3>
+          <p>Portfolio interaktif berbasis AI OS ini resmi online, ditenagai NOIR.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PORTFOLIO — GRAPHIC DESIGN ============ -->
+  <section id="portfolio" class="section">
+    <div class="section-head" data-reveal>
+      <p class="section-eyebrow">// MODULE 07</p>
+      <h2 class="section-title">PORTFOLIO — GRAPHIC DESIGN</h2>
+      <p class="section-desc">Ganti elemen <code>.portfolio-thumb</code> pada file ini dengan tag &lt;img&gt; berisi karya asli untuk menampilkan project sebenarnya.</p>
+    </div>
+
+    <div class="portfolio-grid" data-reveal>
+      <div class="portfolio-card" data-tilt>
+        <div class="portfolio-thumb gd-1"><i class="fa-solid fa-swatchbook"></i></div>
+        <div class="portfolio-info"><h4>Brand Identity — Kopi Senja</h4><span>Poster · Logo · Social Kit</span></div>
+      </div>
+      <div class="portfolio-card" data-tilt>
+        <div class="portfolio-thumb gd-2"><i class="fa-solid fa-bullhorn"></i></div>
+        <div class="portfolio-info"><h4>Campaign Poster — Neon Fest</h4><span>Event Poster Design</span></div>
+      </div>
+      <div class="portfolio-card" data-tilt>
+        <div class="portfolio-thumb gd-3"><i class="fa-solid fa-mobile-screen"></i></div>
+        <div class="portfolio-info"><h4>UI Concept — HUD Mobile App</h4><span>UI/UX Exploration</span></div>
+      </div>
+      <div class="portfolio-card" data-tilt>
+        <div class="portfolio-thumb gd-4"><i class="fa-solid fa-shirt"></i></div>
+        <div class="portfolio-info"><h4>Merch Design — Cyber Streetwear</h4><span>Apparel Graphics</span></div>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-top:80px;" data-reveal>
+      <p class="section-eyebrow">// MODULE 08</p>
+      <h2 class="section-title">PORTFOLIO — VIDEO EDITING</h2>
+      <p class="section-desc">Cuplikan project editing &amp; motion graphics.</p>
+    </div>
+
+    <div class="video-grid" data-reveal>
+      <div class="video-card" data-tilt>
+        <div class="video-thumb v-1"><i class="fa-solid fa-play"></i></div>
+        <div class="portfolio-info"><h4>Cinematic Reel 2025</h4><span>Color Grading · Motion</span></div>
+      </div>
+      <div class="video-card" data-tilt>
+        <div class="video-thumb v-2"><i class="fa-solid fa-play"></i></div>
+        <div class="portfolio-info"><h4>Product Promo Edit</h4><span>Sound Design · VFX</span></div>
+      </div>
+      <div class="video-card" data-tilt>
+        <div class="video-thumb v-3"><i class="fa-solid fa-play"></i></div>
+        <div class="portfolio-info"><h4>Anime AMV Style Cut</h4><span>Rhythm Editing</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GALLERY ============ -->
+  <section id="gallery" class="section">
+    <div class="section-head" data-reveal>
+      <p class="section-eyebrow">// MODULE 09</p>
+      <h2 class="section-title">GALLERY — TECH / MULTIMEDIA / TKJ</h2>
+      <p class="section-desc">Dokumentasi eksplorasi teknologi, multimedia, dan jaringan.</p>
+    </div>
+
+    <div class="swiper gallery-swiper" data-reveal>
+      <div class="swiper-wrapper">
+        <div class="swiper-slide gallery-slide g-tech"><i class="fa-solid fa-microchip"></i><span>Technology Lab</span></div>
+        <div class="swiper-slide gallery-slide g-multi"><i class="fa-solid fa-photo-film"></i><span>Multimedia Studio</span></div>
+        <div class="swiper-slide gallery-slide g-tkj"><i class="fa-solid fa-network-wired"></i><span>TKJ Server Room</span></div>
+        <div class="swiper-slide gallery-slide g-design"><i class="fa-solid fa-pen-nib"></i><span>Design Workspace</span></div>
+        <div class="swiper-slide gallery-slide g-edit"><i class="fa-solid fa-clapperboard"></i><span>Editing Suite</span></div>
+      </div>
+      <div class="swiper-pagination"></div>
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+    </div>
+  </section>
+
+  <!-- ============ CERTIFICATES ============ -->
+  <section id="certificates" class="section">
+    <div class="section-head" data-reveal>
+      <p class="section-eyebrow">// MODULE 10</p>
+      <h2 class="section-title">CERTIFICATES</h2>
+      <p class="section-desc">Sertifikasi &amp; validasi kemampuan yang tersimpan di dalam sistem.</p>
+    </div>
+
+    <div class="cert-grid" data-reveal>
+      <div class="cert-card"><i class="fa-solid fa-certificate"></i><h4>Basic Networking (TKJ)</h4><span>Verified</span></div>
+      <div class="cert-card"><i class="fa-solid fa-certificate"></i><h4>Graphic Design Fundamentals</h4><span>Verified</span></div>
+      <div class="cert-card"><i class="fa-solid fa-certificate"></i><h4>Video Editing Workflow</h4><span>Verified</span></div>
+      <div class="cert-card"><i class="fa-solid fa-certificate"></i><h4>Multimedia Production</h4><span>Verified</span></div>
+    </div>
+  </section>
+
+  <!-- ============ TERMINAL ============ -->
+  <section id="terminal" class="section">
+    <div class="section-head" data-reveal>
+      <p class="section-eyebrow">// MODULE 11</p>
+      <h2 class="section-title">NOIR TERMINAL</h2>
+      <p class="section-desc">Ketik <code>help</code> untuk melihat daftar perintah yang tersedia.</p>
+    </div>
+
+    <div class="terminal-window panel" data-reveal>
+      <div class="panel-corners"></div>
+      <div class="terminal-bar">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="terminal-title">noir@rudi-system:~</span>
+      </div>
+      <div class="terminal-body" id="terminal-body"></div>
+      <div class="terminal-input-row">
+        <span class="terminal-prompt">rudi@system:~$</span>
+        <input type="text" id="terminal-input" autocomplete="off" spellcheck="false" placeholder="Ketik perintah...">
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact" class="section">
+    <div class="section-head" data-reveal>
+      <p class="section-eyebrow">// MODULE 12</p>
+      <h2 class="section-title">ESTABLISH CONNECTION</h2>
+      <p class="section-desc">Pilih kanal komunikasi untuk menghubungi operator secara langsung.</p>
+    </div>
+
+    <div class="contact-grid" data-reveal>
+      <a href="https://wa.me/6281234567890" target="_blank" rel="noopener" class="contact-card magnetic">
+        <i class="fa-brands fa-whatsapp"></i><span>WhatsApp</span><small>Chat Langsung</small>
+      </a>
+      <a href="mailto:rudi@example.com" class="contact-card magnetic">
+        <i class="fa-solid fa-envelope"></i><span>Email</span><small>rudi@example.com</small>
+      </a>
+      <a href="https://instagram.com/yourusername" target="_blank" rel="noopener" class="contact-card magnetic">
+        <i class="fa-brands fa-instagram"></i><span>Instagram</span><small>@yourusername</small>
+      </a>
+      <a href="https://github.com/yourusername" target="_blank" rel="noopener" class="contact-card magnetic">
+        <i class="fa-brands fa-github"></i><span>GitHub</span><small>@yourusername</small>
+      </a>
+    </div>
+
+    <div class="panel map-panel" data-reveal>
+      <div class="panel-corners"></div>
+      <p class="panel-label"><i class="fa-solid fa-location-dot"></i> LOCATION SIGNAL</p>
+      <iframe class="map-frame" src="https://www.google.com/maps?q=Banjarmasin&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT (short, folded into footer area) ============ -->
+  <section id="about" class="section about-section">
+    <div class="panel about-panel" data-reveal>
+      <div class="panel-corners"></div>
+      <p class="panel-label"><i class="fa-solid fa-user-astronaut"></i> ABOUT OPERATOR</p>
+      <p class="about-text">
+        Rudi adalah seorang <strong>Graphic Designer</strong>, <strong>Video Editor</strong>, penggiat <strong>Multimedia</strong>,
+        pelajar <strong>TKJ</strong>, dan <strong>Technology Enthusiast</strong> yang percaya bahwa ide terbaik sering muncul
+        saat sedang rebahan 😴. RUDI SYSTEM.EXE dibangun sebagai representasi digital dari cara kerja dan progres operator,
+        ditenagai oleh asisten AI bernama <strong>NOIR</strong>.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ MUSIC PLAYER ============ -->
+<div class="music-player" id="music-player">
+  <canvas id="music-visualizer"></canvas>
+  <div class="music-info">
+    <div class="music-cover"><i class="fa-solid fa-compact-disc spinning"></i></div>
+    <div class="music-meta">
+      <span class="music-title" id="music-title">NOIR Ambient — Track 01</span>
+      <span class="music-artist">System Soundscape</span>
+    </div>
+  </div>
+  <div class="music-controls">
+    <button id="music-shuffle" title="Shuffle"><i class="fa-solid fa-shuffle"></i></button>
+    <button id="music-prev" title="Previous"><i class="fa-solid fa-backward-step"></i></button>
+    <button id="music-play" title="Play/Pause"><i class="fa-solid fa-play"></i></button>
+    <button id="music-next" title="Next"><i class="fa-solid fa-forward-step"></i></button>
+    <button id="music-repeat" title="Repeat"><i class="fa-solid fa-repeat"></i></button>
+  </div>
+  <div class="music-volume">
+    <i class="fa-solid fa-volume-low"></i>
+    <input type="range" id="music-volume-range" min="0" max="100" value="35">
+  </div>
+  <button class="music-toggle" id="music-toggle" title="Minimize"><i class="fa-solid fa-chevron-down"></i></button>
+</div>
+
+<!-- ============ DEV MODE CONSOLE ============ -->
+<div class="dev-console" id="dev-console">
+  <div class="dev-console-head">
+    <span><i class="fa-solid fa-bug"></i> DEVELOPER MODE</span>
+    <button id="dev-console-close"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="dev-console-body">
+    <p>FPS Monitor: <b id="dev-fps">60</b></p>
+    <p>Viewport: <b id="dev-viewport">0x0</b></p>
+    <p>Scroll Progress: <b id="dev-scroll">0%</b></p>
+    <p>Local Save: <b id="dev-save">synced</b></p>
+    <p class="dev-hint">Coba shortcut: <kbd>Shift</kbd>+<kbd>~</kbd> untuk terminal cepat, konami code untuk kejutan.</p>
+    <button class="btn btn-ghost small" id="dev-reset">Reset Progress</button>
+  </div>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="nav-brand">
+        <span class="nav-brand-dot"></span>
+        <span class="nav-brand-text">RUDI<span class="accent">SYSTEM</span>.EXE</span>
+      </div>
+      <p class="footer-desc">AI Operating System Portfolio — ditenagai oleh NOIR core.</p>
+    </div>
+    <div class="footer-links">
+      <h5>System</h5>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#terminal">Terminal</a>
+      <a href="#quest">Quest Log</a>
+    </div>
+    <div class="footer-links">
+      <h5>Connect</h5>
+      <a href="https://wa.me/6281234567890" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="https://instagram.com/yourusername" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://github.com/yourusername" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="footer-links">
+      <h5>Status</h5>
+      <p><span class="dot-online"></span> System Operational</p>
+      <p id="footer-clock">00:00:00</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© <span id="year"></span> RUDI SYSTEM.EXE — All rights reserved.</span>
+    <span>Crafted with <i class="fa-solid fa-heart"></i> by Rudi &amp; NOIR</span>
+  </div>
+</footer>
+
+<!-- ============ LIBRARIES ============ -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/typed.js@2.1.0/dist/typed.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script>
+/* ==========================================================================
+   RUDI SYSTEM.EXE — Application Core
+   Author: NOIR (on behalf of Rudi)
+   ========================================================================== */
+(function(){
+  'use strict';
+
+  /* ------------------------------------------------------------------
+     0. Persistent state (localStorage)
+     ------------------------------------------------------------------ */
+  const SAVE_KEY = 'rudiSystemState_v1';
+  const defaultState = {
+    level: 7,
+    exp: 6400,
+    expMax: 10000,
+    completedQuests: [],
+    achievements: ['first-login','designer','editor','rare-net'],
+    devMode: false,
+    volume: 35,
+    commandsUsed: [],
+    sessionCount: 0
+  };
+  let state = loadState();
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(SAVE_KEY);
+      if(!raw) return Object.assign({}, defaultState);
+      return Object.assign({}, defaultState, JSON.parse(raw));
+    }catch(e){ return Object.assign({}, defaultState); }
+  }
+  function saveState(){
+    try{
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      const el = document.getElementById('dev-save');
+      if(el){ el.textContent='synced'; el.style.color='#3cff8a'; setTimeout(()=>{ if(el) el.style.color=''; },600); }
+    }catch(e){ /* storage unavailable, fail silently */ }
+  }
+
+  const RANKS = ['E','D','C','C+','B','B+','A','A+','S','S+'];
+  function computeRank(level){
+    const idx = Math.min(RANKS.length-1, Math.floor(level/2));
+    return RANKS[idx];
+  }
+
+  /* ------------------------------------------------------------------
+     Utility: toast + sweetalert wrappers
+     ------------------------------------------------------------------ */
+  function toast(msg, type){
+    if(typeof Toastify==='undefined') return;
+    const colors = { info:'#ff1e3c', success:'#3cff8a', warn:'#ffd23c' };
+    Toastify({
+      text: msg, duration: 3200, gravity:'top', position:'right',
+      style:{ borderLeft:'3px solid '+(colors[type]||colors.info) }
+    }).showToast();
+  }
+
+  /* ------------------------------------------------------------------
+     1. BOOT SEQUENCE
+     ------------------------------------------------------------------ */
+  const bootLines = [
+    { t:'[ POWER ON ]', ok:false },
+    { t:'Loading BIOS...', ok:false },
+    { t:'Checking Memory Modules ......... OK', ok:true },
+    { t:'Checking GPU Array ............... OK', ok:true },
+    { t:'Initializing AI CORE : N.O.I.R ... OK', ok:true },
+    { t:'Loading Portfolio Index ........ OK', ok:true },
+    { t:'Decrypting Operator Data ........ OK', ok:true },
+    { t:'Running Identity Scan ........... OK', ok:true },
+    { t:'IDENTITY CONFIRMED : RUDI', ok:true },
+    { t:'Welcome back, Rudi.', ok:true },
+  ];
+
+  function runBoot(){
+    const logEl = document.getElementById('boot-log');
+    const fill = document.getElementById('boot-progress-fill');
+    const pct = document.getElementById('boot-progress-pct');
+    const label = document.getElementById('boot-progress-label');
+    const screen = document.getElementById('boot-screen');
+    const skipBtn = document.getElementById('boot-skip');
+    let i = 0, progress = 0, finished = false;
+
+    function printNextLine(){
+      if(i >= bootLines.length || finished) return;
+      const line = bootLines[i];
+      const div = document.createElement('div');
+      if(line.ok) div.classList.add('ok');
+      div.textContent = line.t;
+      logEl.appendChild(div);
+      logEl.scrollTop = logEl.scrollHeight;
+      i++;
+      if(i < bootLines.length) setTimeout(printNextLine, 260 + Math.random()*180);
+    }
+    printNextLine();
+
+    const progressTimer = setInterval(()=>{
+      if(finished){ clearInterval(progressTimer); return; }
+      progress += Math.random()*9 + 3;
+      if(progress >= 100){ progress = 100; }
+      fill.style.width = progress + '%';
+      pct.textContent = Math.floor(progress) + '%';
+      if(progress < 30) label.textContent = 'INITIALIZING';
+      else if(progress < 60) label.textContent = 'LOADING NOIR CORE';
+      else if(progress < 90) label.textContent = 'DECRYPTING DATA';
+      else label.textContent = 'ACCESS GRANTED';
+      if(progress >= 100){ clearInterval(progressTimer); setTimeout(finishBoot, 500); }
+    }, 220);
+
+    function finishBoot(){
+      if(finished) return;
+      finished = true;
+      screen.classList.add('hide');
+      setTimeout(()=>{ screen.style.display='none'; onSiteReady(); }, 1050);
+    }
+    skipBtn.addEventListener('click', ()=>{
+      progress = 100; fill.style.width='100%'; pct.textContent='100%'; label.textContent='ACCESS GRANTED';
+      finishBoot();
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     2. CUSTOM CURSOR
+     ------------------------------------------------------------------ */
+  function initCursor(){
+    const dot = document.querySelector('.cursor-dot');
+    const ring = document.querySelector('.cursor-ring');
+    if(!dot || !ring || matchMedia('(hover:none)').matches) return;
+    let mx=innerWidth/2, my=innerHeight/2, rx=mx, ry=my;
+    window.addEventListener('mousemove', e=>{ mx=e.clientX; my=e.clientY; dot.style.left=mx+'px'; dot.style.top=my+'px'; });
+    function loop(){
+      rx += (mx-rx)*0.18; ry += (my-ry)*0.18;
+      ring.style.left=rx+'px'; ring.style.top=ry+'px';
+      requestAnimationFrame(loop);
+    }
+    loop();
+    document.querySelectorAll('a,button,.panel,input,.quest-item,.achv-card').forEach(el=>{
+      el.addEventListener('mouseenter', ()=>ring.classList.add('hovered'));
+      el.addEventListener('mouseleave', ()=>ring.classList.remove('hovered'));
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     3. BACKGROUND CANVASES — particles + matrix rain
+     ------------------------------------------------------------------ */
+  function initParticles(){
+    const canvas = document.getElementById('bg-particles');
+    const ctx = canvas.getContext('2d');
+    let w,h,particles=[];
+    const COUNT_BASE = 70;
+    function resize(){
+      w = canvas.width = innerWidth; h = canvas.height = innerHeight;
+      const count = Math.min(COUNT_BASE, Math.floor((w*h)/16000));
+      particles = Array.from({length:count}, ()=>({
+        x:Math.random()*w, y:Math.random()*h,
+        vx:(Math.random()-.5)*.3, vy:(Math.random()-.5)*.3, r:Math.random()*1.6+0.6
+      }));
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    let running = true;
+    document.addEventListener('visibilitychange', ()=>{ running = !document.hidden; if(running) loop(); });
+    function loop(){
+      if(!running) return;
+      ctx.clearRect(0,0,w,h);
+      ctx.fillStyle='rgba(255,30,60,.55)';
+      for(const p of particles){
+        p.x+=p.vx; p.y+=p.vy;
+        if(p.x<0) p.x=w; if(p.x>w) p.x=0;
+        if(p.y<0) p.y=h; if(p.y>h) p.y=0;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+      }
+      ctx.strokeStyle='rgba(255,30,60,.12)';
+      for(let a=0;a<particles.length;a++){
+        for(let b=a+1;b<particles.length;b++){
+          const dx=particles[a].x-particles[b].x, dy=particles[a].y-particles[b].y;
+          const d=Math.sqrt(dx*dx+dy*dy);
+          if(d<120){ ctx.globalAlpha = 1-(d/120); ctx.beginPath(); ctx.moveTo(particles[a].x,particles[a].y); ctx.lineTo(particles[b].x,particles[b].y); ctx.stroke(); }
+        }
+      }
+      ctx.globalAlpha=1;
+      requestAnimationFrame(loop);
+    }
+    loop();
+  }
+
+  function initMatrixRain(){
+    const canvas = document.getElementById('bg-matrix');
+    const ctx = canvas.getContext('2d');
+    let w,h,cols,drops;
+    const chars = 'アイウエオカキクケコサシスセソ0123456789RUDINOIR'.split('');
+    function resize(){
+      w = canvas.width = innerWidth; h = canvas.height = innerHeight;
+      cols = Math.floor(w/18);
+      drops = Array.from({length:cols}, ()=>Math.random()*-50);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    let running = true;
+    document.addEventListener('visibilitychange', ()=>{ running=!document.hidden; if(running) requestAnimationFrame(draw); });
+    function draw(){
+      if(!running) return;
+      ctx.fillStyle='rgba(4,3,5,0.12)';
+      ctx.fillRect(0,0,w,h);
+      ctx.fillStyle='#ff1e3c';
+      ctx.font='14px monospace';
+      for(let i=0;i<cols;i++){
+        const text = chars[Math.floor(Math.random()*chars.length)];
+        ctx.fillText(text, i*18, drops[i]*18);
+        if(drops[i]*18 > h && Math.random()>0.975) drops[i]=0;
+        drops[i]++;
+      }
+      setTimeout(()=>requestAnimationFrame(draw), 60);
+    }
+    draw();
+  }
+
+  /* ------------------------------------------------------------------
+     4. Smooth scroll (Lenis) + navbar behavior
+     ------------------------------------------------------------------ */
+  let lenis;
+  function initSmoothScroll(){
+    if(typeof Lenis==='undefined') return;
+    lenis = new Lenis({ duration:1.1, easing:(t)=>1-Math.pow(1-t,3), smoothWheel:true });
+    function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+    if(window.ScrollTrigger){
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time)=>{ lenis.raf(time*1000); });
+      gsap.ticker.lagSmoothing(0);
+    }
+  }
+
+  function initNavbar(){
+    const nav = document.getElementById('navbar');
+    let lastY = 0;
+    window.addEventListener('scroll', ()=>{
+      const y = window.scrollY;
+      nav.classList.toggle('scrolled', y>30);
+      if(y>lastY && y>200) nav.classList.add('nav-hidden'); else nav.classList.remove('nav-hidden');
+      lastY = y;
+    }, { passive:true });
+
+    const burger = document.getElementById('nav-burger');
+    const links = document.getElementById('nav-links');
+    burger.addEventListener('click', ()=>{ burger.classList.toggle('open'); links.classList.toggle('open'); });
+    document.querySelectorAll('.nav-link').forEach(l=>l.addEventListener('click', ()=>{ burger.classList.remove('open'); links.classList.remove('open'); }));
+
+    const sections = document.querySelectorAll('main .section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          navLinks.forEach(l=>l.classList.toggle('active', l.getAttribute('href')==='#'+e.target.id));
+        }
+      });
+    }, { rootMargin:'-45% 0px -45% 0px' });
+    sections.forEach(s=>io.observe(s));
+  }
+
+  /* ------------------------------------------------------------------
+     5. Reveal animations
+     ------------------------------------------------------------------ */
+  function initReveals(){
+    if(typeof gsap==='undefined') return;
+    gsap.registerPlugin(ScrollTrigger);
+    document.querySelectorAll('[data-reveal]').forEach(el=>{
+      gsap.to(el, {
+        opacity:1, y:0, duration:1, ease:'power3.out',
+        scrollTrigger:{ trigger:el, start:'top 88%' }
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     6. Typed hero role
+     ------------------------------------------------------------------ */
+  function initTyped(){
+    if(typeof Typed==='undefined') return;
+    new Typed('#typed-role', {
+      strings:['Graphic Designer.', 'Video Editor.', 'Multimedia Creator.', 'TKJ Enthusiast.', 'Technology Explorer.'],
+      typeSpeed:45, backSpeed:25, backDelay:1400, loop:true, smartBackspace:true
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     7. Clock / date / session id
+     ------------------------------------------------------------------ */
+  function initClock(){
+    const clockEl = document.getElementById('dash-clock');
+    const dateEl = document.getElementById('dash-date');
+    const footerClock = document.getElementById('footer-clock');
+    const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    function tick(){
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2,'0');
+      const mm = String(now.getMinutes()).padStart(2,'0');
+      const ss = String(now.getSeconds()).padStart(2,'0');
+      const timeStr = `${hh}:${mm}:${ss}`;
+      if(clockEl) clockEl.textContent = timeStr;
+      if(footerClock) footerClock.textContent = timeStr;
+      if(dateEl) dateEl.textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    }
+    tick(); setInterval(tick, 1000);
+  }
+
+  function getGreetingPhase(){
+    const h = new Date().getHours();
+    if(h>=4 && h<11) return { phase:'pagi', text:'Selamat pagi' };
+    if(h>=11 && h<15) return { phase:'siang', text:'Selamat siang' };
+    if(h>=15 && h<18) return { phase:'sore', text:'Selamat sore' };
+    return { phase:'malam', text:'Selamat malam' };
+  }
+
+  /* ------------------------------------------------------------------
+     8. Dashboard stat reveal animations (rings, bars, mini bars) + FPS
+     ------------------------------------------------------------------ */
+  function animateCountUp(el, target, duration){
+    const start = 0;
+    const t0 = performance.now();
+    function step(now){
+      const p = Math.min(1, (now-t0)/duration);
+      const eased = 1-Math.pow(1-p,3);
+      el.textContent = Math.round(start + (target-start)*eased) + '%';
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function initDashboardStats(){
+    const RING_CIRC = 264;
+    const rings = document.querySelectorAll('.ring-stat');
+    const bars = document.querySelectorAll('.bar-stat-fill');
+    const miniBars = document.querySelectorAll('.mbar i');
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if(!entry.isIntersecting) return;
+        const el = entry.target;
+        if(el.classList.contains('ring-stat')){
+          const val = parseFloat(el.dataset.value);
+          const fg = el.querySelector('.ring-fg');
+          const label = el.querySelector('.ring-value');
+          fg.style.strokeDashoffset = RING_CIRC - (RING_CIRC*val/100);
+          animateCountUp(label, val, 1400);
+        } else if(el.classList.contains('bar-stat-fill')){
+          el.style.width = el.dataset.value + '%';
+        } else if(el.tagName==='I'){
+          const val = parseFloat(el.dataset.value);
+          el.style.width = val+'%';
+        }
+        io.unobserve(el);
+      });
+    }, { threshold:0.35 });
+    rings.forEach(r=>io.observe(r));
+    bars.forEach(b=>io.observe(b));
+    miniBars.forEach(b=>io.observe(b));
+
+    // number counters (bar + mini bar labels)
+    document.querySelectorAll('[data-num]').forEach(el=>{
+      const io2 = new IntersectionObserver((entries)=>{
+        entries.forEach(entry=>{
+          if(entry.isIntersecting){
+            animateCountUp(el, parseFloat(el.dataset.num), 1400);
+            io2.unobserve(el);
+          }
+        });
+      }, { threshold:0.4 });
+      io2.observe(el);
+    });
+  }
+
+  function initFPS(){
+    const fpsEl = document.getElementById('dash-fps');
+    const devFpsEl = document.getElementById('dev-fps');
+    let frames=0, last=performance.now();
+    function loop(now){
+      frames++;
+      if(now-last>=1000){
+        const fps = Math.round(frames*1000/(now-last));
+        if(fpsEl) fpsEl.textContent = fps;
+        if(devFpsEl) devFpsEl.textContent = fps;
+        frames=0; last=now;
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  /* ------------------------------------------------------------------
+     9. Charts
+     ------------------------------------------------------------------ */
+  function initCharts(){
+    if(typeof Chart==='undefined') return;
+    Chart.defaults.color = '#a89aa0';
+    Chart.defaults.font.family = "'Rajdhani', sans-serif";
+
+    const radarCtx = document.getElementById('chart-radar');
+    if(radarCtx){
+      new Chart(radarCtx, {
+        type:'radar',
+        data:{
+          labels:['Graphic Design','Video Editing','Multimedia','TKJ / Networking','Coding','Tech Research'],
+          datasets:[{
+            label:'Skill Level', data:[90,85,78,80,65,88],
+            backgroundColor:'rgba(255,30,60,.18)', borderColor:'#ff1e3c', pointBackgroundColor:'#ff5c7a', borderWidth:2
+          }]
+        },
+        options:{
+          responsive:true,
+          scales:{ r:{ angleLines:{ color:'rgba(255,255,255,.08)'}, grid:{ color:'rgba(255,255,255,.08)'}, pointLabels:{ color:'#f6f1ef', font:{size:11}}, ticks:{ display:false, backdropColor:'transparent' }, suggestedMin:0, suggestedMax:100 } },
+          plugins:{ legend:{ display:false } }
+        }
+      });
+    }
+
+    const weeklyCtx = document.getElementById('chart-weekly');
+    if(weeklyCtx){
+      new Chart(weeklyCtx, {
+        type:'line',
+        data:{
+          labels:['Sen','Sel','Rab','Kam','Jum','Sab','Min'],
+          datasets:[{
+            label:'Progress', data:[40,55,50,68,74,60,80],
+            borderColor:'#ff1e3c', backgroundColor:'rgba(255,30,60,.15)', fill:true, tension:.45, pointBackgroundColor:'#ff5c7a', pointRadius:4
+          }]
+        },
+        options:{ responsive:true, plugins:{ legend:{display:false} }, scales:{ x:{ grid:{color:'rgba(255,255,255,.05)'} }, y:{ grid:{color:'rgba(255,255,255,.05)'}, suggestedMax:100 } } }
+      });
+    }
+
+    const monthlyCtx = document.getElementById('chart-monthly');
+    if(monthlyCtx){
+      new Chart(monthlyCtx, {
+        type:'bar',
+        data:{
+          labels:['Jan','Feb','Mar','Apr','Mei','Jun','Jul'],
+          datasets:[{ label:'Progress', data:[30,42,50,58,66,72,80], backgroundColor:'#ff1e3c99', borderRadius:6 }]
+        },
+        options:{ responsive:true, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false}}, y:{ grid:{color:'rgba(255,255,255,.05)'}, suggestedMax:100 } } }
+      });
+    }
+
+    const projCtx = document.getElementById('chart-projects');
+    if(projCtx){
+      new Chart(projCtx, {
+        type:'doughnut',
+        data:{
+          labels:['Design','Editing','Networking','Misc'],
+          datasets:[{ data:[38,30,20,12], backgroundColor:['#ff1e3c','#ff5c7a','#7a0012','#3a1218'], borderColor:'#07050a', borderWidth:3 }]
+        },
+        options:{ responsive:true, plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{size:10} } } } }
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     10. Tilt (VanillaTilt) + magnetic buttons
+     ------------------------------------------------------------------ */
+  function initTilt(){
+    if(typeof VanillaTilt==='undefined') return;
+    const targets = document.querySelectorAll('#profile-tilt, [data-tilt]');
+    VanillaTilt.init(targets, { max:12, speed:400, glare:true, 'max-glare':.25, scale:1.03 });
+  }
+
+  function initMagnetic(){
+    if(typeof gsap==='undefined') return;
+    document.querySelectorAll('.magnetic').forEach(el=>{
+      const xTo = gsap.quickTo(el, 'x', { duration:.5, ease:'power3' });
+      const yTo = gsap.quickTo(el, 'y', { duration:.5, ease:'power3' });
+      el.addEventListener('mousemove', (e)=>{
+        const r = el.getBoundingClientRect();
+        xTo((e.clientX-r.left-r.width/2)*.3);
+        yTo((e.clientY-r.top-r.height/2)*.3);
+      });
+      el.addEventListener('mouseleave', ()=>{ xTo(0); yTo(0); });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     11. Status header sync (level, exp, rank)
+     ------------------------------------------------------------------ */
+  function syncStatusUI(){
+    const rank = computeRank(state.level);
+    document.getElementById('hero-level') && (document.getElementById('hero-level').textContent = state.level);
+    document.getElementById('hero-rank') && (document.getElementById('hero-rank').textContent = rank);
+    document.getElementById('status-level') && (document.getElementById('status-level').textContent = state.level);
+    document.getElementById('status-rank') && (document.getElementById('status-rank').textContent = rank);
+    document.getElementById('exp-current') && (document.getElementById('exp-current').textContent = state.exp.toLocaleString('id-ID'));
+    document.getElementById('exp-max') && (document.getElementById('exp-max').textContent = state.expMax.toLocaleString('id-ID'));
+    const fillEl = document.getElementById('exp-fill');
+    if(fillEl) fillEl.style.width = Math.min(100, (state.exp/state.expMax*100)) + '%';
+  }
+
+  function addExp(amount){
+    state.exp += amount;
+    let leveledUp = false;
+    while(state.exp >= state.expMax){
+      state.exp -= state.expMax;
+      state.level += 1;
+      state.expMax = Math.round(state.expMax * 1.12);
+      leveledUp = true;
+    }
+    syncStatusUI();
+    saveState();
+    if(leveledUp) onLevelUp();
+  }
+
+  function onLevelUp(){
+    toast(`LEVEL UP! Sekarang Level ${state.level} — Rank ${computeRank(state.level)}`, 'success');
+    if(typeof Swal !== 'undefined'){
+      Swal.fire({
+        title:'LEVEL UP!',
+        html:`<p style="font-family:Orbitron,sans-serif;color:#ff5c7a;font-size:1.6rem;margin:0">LEVEL ${state.level}</p><p style="color:#a89aa0">Rank baru: ${computeRank(state.level)}</p>`,
+        background:'#0d0708', color:'#f6f1ef', confirmButtonColor:'#ff1e3c', confirmButtonText:'Lanjutkan'
+      });
+    }
+    noirSay(`Selamat! Kamu naik ke Level ${state.level}. Terus pertahankan progres ini.`);
+  }
+
+  /* ------------------------------------------------------------------
+     12. Quest system
+     ------------------------------------------------------------------ */
+  function initQuests(){
+    document.querySelectorAll('.quest-tab').forEach(tab=>{
+      tab.addEventListener('click', ()=>{
+        document.querySelectorAll('.quest-tab').forEach(t=>t.classList.remove('active'));
+        document.querySelectorAll('.quest-panel').forEach(p=>p.classList.remove('active'));
+        tab.classList.add('active');
+        document.querySelector(`.quest-panel[data-panel="${tab.dataset.tab}"]`).classList.add('active');
+      });
+    });
+
+    const items = document.querySelectorAll('.quest-item');
+    items.forEach((item, idx)=>{
+      const qid = 'q'+idx;
+      item.dataset.qid = qid;
+      const checkbox = item.querySelector('input');
+      if(state.completedQuests.includes(qid)){
+        checkbox.checked = true; item.classList.add('completed');
+      }
+      checkbox.addEventListener('change', ()=>{
+        if(checkbox.checked){
+          item.classList.add('completed');
+          if(!state.completedQuests.includes(qid)) state.completedQuests.push(qid);
+          const exp = parseInt(item.dataset.exp, 10) || 0;
+          addExp(exp);
+          toast(`Quest selesai! +${exp} EXP`, 'success');
+          checkAllQuestsComplete(items);
+        } else {
+          item.classList.remove('completed');
+          state.completedQuests = state.completedQuests.filter(id=>id!==qid);
+        }
+        saveState();
+      });
+    });
+  }
+
+  function checkAllQuestsComplete(items){
+    const allDone = Array.from(items).every(it=>it.querySelector('input').checked);
+    if(allDone) unlockAchievement('quest-master');
+  }
+
+  /* ------------------------------------------------------------------
+     13. Achievement system
+     ------------------------------------------------------------------ */
+  function initAchievements(){
+    document.querySelectorAll('.achv-card').forEach(card=>{
+      const id = card.dataset.achv;
+      if(state.achievements.includes(id)){
+        card.classList.remove('locked'); card.classList.add('unlocked');
+      }
+    });
+  }
+
+  function unlockAchievement(id){
+    if(state.achievements.includes(id)) return;
+    state.achievements.push(id);
+    saveState();
+    const card = document.querySelector(`.achv-card[data-achv="${id}"]`);
+    if(card){
+      card.classList.remove('locked');
+      card.classList.add('unlocked-now');
+      const title = card.querySelector('p:nth-of-type(1)')?.textContent || 'Achievement';
+    }
+    toast(`ACHIEVEMENT UNLOCKED: ${id.replace(/-/g,' ').toUpperCase()}`, 'warn');
+    noirSay('Sebuah achievement baru saja terbuka. Kerja bagus, operator.');
+  }
+
+  /* ------------------------------------------------------------------
+     14. Terminal
+     ------------------------------------------------------------------ */
+  const TERMINAL_COMMANDS = {
+    help(){
+      return 'Perintah tersedia:\n  help       - daftar perintah\n  about      - tentang operator\n  status     - jalankan diagnostik sistem\n  portfolio  - lihat ringkasan portfolio\n  skills     - lihat daftar skill\n  rank       - tampilkan level & rank\n  quest      - lihat quest aktif\n  contact    - info kontak\n  clear      - bersihkan layar';
+    },
+    about(){
+      return 'RUDI — Graphic Designer, Video Editor, Multimedia Enthusiast, pelajar TKJ, Technology Enthusiast.\nHobi: Rebahan 😴\nSistem ini ditenagai oleh NOIR AI Core.';
+    },
+    portfolio(){
+      return 'Kategori portfolio:\n  > Graphic Design  (Brand Identity, Poster, UI Concept, Merch)\n  > Video Editing   (Cinematic Reel, Product Promo, AMV Style Cut)\nGulir ke bagian "Portfolio" untuk melihat detail visual.';
+    },
+    contact(){
+      return 'Kanal komunikasi:\n  WhatsApp  : wa.me/6281234567890\n  Email     : rudi@example.com\n  Instagram : @yourusername\n  GitHub    : @yourusername';
+    },
+    skills(){
+      return 'Core Skills:\n  Graphic Design   [██████████] 90%\n  Video Editing    [█████████░] 85%\n  Multimedia       [████████░░] 78%\n  TKJ / Networking [████████░░] 80%\n  Coding           [███████░░░] 65%';
+    },
+    rank(){
+      return `Level saat ini : ${state.level}\nRank           : ${computeRank(state.level)}\nEXP            : ${state.exp} / ${state.expMax}`;
+    },
+    quest(){
+      const active = document.querySelectorAll('.quest-item:not(.completed)').length;
+      return `Quest belum selesai: ${active}\nGunakan bagian "Quest Log" untuk menandai quest sebagai selesai.`;
+    }
+  };
+
+  function initTerminal(){
+    const body = document.getElementById('terminal-body');
+    const input = document.getElementById('terminal-input');
+    printLine(body, 'NOIR TERMINAL v2.6 — ketik "help" untuk memulai.', 'cmd-out');
+
+    input.addEventListener('keydown', (e)=>{
+      if(e.key !== 'Enter') return;
+      const raw = input.value.trim();
+      if(!raw) return;
+      printLine(body, '$ ' + raw, 'cmd-echo');
+      input.value = '';
+      handleCommand(raw.toLowerCase(), body);
+      body.scrollTop = body.scrollHeight;
+    });
+  }
+
+  function printLine(body, text, cls){
+    const p = document.createElement('p');
+    if(cls) p.className = cls;
+    p.textContent = text;
+    body.appendChild(p);
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function handleCommand(cmd, body){
+    if(!state.commandsUsed.includes(cmd)){
+      state.commandsUsed.push(cmd);
+      saveState();
+      if(state.commandsUsed.length >= 5) unlockAchievement('terminal-hacker');
+    }
+
+    if(cmd === 'clear'){ body.innerHTML=''; return; }
+
+    if(cmd === 'status'){
+      const seq = ['Menjalankan System Diagnostics...','Security Scan ......... SECURE','Network Scan .......... STABLE','System Health ......... 98%','ACCESS GRANTED'];
+      seq.forEach((line, idx)=>{
+        setTimeout(()=>printLine(body, line, idx===seq.length-1 ? 'cmd-out ok':'cmd-out'), idx*350);
+      });
+      return;
+    }
+
+    if(cmd === 'sudo'){
+      printLine(body, 'Permintaan akses root diterima...', 'cmd-out');
+      setTimeout(()=>{
+        printLine(body, 'ACCESS DENIED — operator tidak memiliki izin root.', 'cmd-err');
+        unlockAchievement('hidden-1');
+      }, 500);
+      return;
+    }
+
+    if(TERMINAL_COMMANDS[cmd]){
+      printLine(body, TERMINAL_COMMANDS[cmd](), 'cmd-out');
+      return;
+    }
+
+    printLine(body, `Perintah tidak dikenal: "${cmd}". Ketik "help" untuk daftar perintah.`, 'cmd-err');
+  }
+
+  /* ------------------------------------------------------------------
+     15. Music player
+     ------------------------------------------------------------------ */
+  const TRACKS = [
+    { title:'NOIR Ambient — Track 01', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
+    { title:'NOIR Ambient — Track 02', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' },
+    { title:'NOIR Ambient — Track 03', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' }
+  ]; // Ganti URL di atas dengan file musik sendiri (letakkan di assets/music/ lalu ubah src)
+
+  let currentTrack = 0, howl = null, isPlaying = false, isShuffle = false, isRepeat = false;
+
+  function loadTrack(idx, autoplay){
+    if(howl) howl.unload();
+    currentTrack = ((idx % TRACKS.length) + TRACKS.length) % TRACKS.length;
+    document.getElementById('music-title').textContent = TRACKS[currentTrack].title;
+    if(typeof Howl === 'undefined') return;
+    howl = new Howl({
+      src:[TRACKS[currentTrack].src], html5:true, volume: state.volume/100,
+      onend: ()=>{ if(isRepeat) loadTrack(currentTrack, true); else nextTrack(true); }
+    });
+    if(autoplay){ howl.play(); isPlaying = true; updatePlayIcon(); }
+  }
+
+  function updatePlayIcon(){
+    const btn = document.getElementById('music-play');
+    btn.innerHTML = isPlaying ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+  }
+
+  function nextTrack(auto){
+    const idx = isShuffle ? Math.floor(Math.random()*TRACKS.length) : currentTrack+1;
+    loadTrack(idx, isPlaying || auto);
+  }
+  function prevTrack(){
+    const idx = isShuffle ? Math.floor(Math.random()*TRACKS.length) : currentTrack-1;
+    loadTrack(idx, isPlaying);
+  }
+
+  function initMusicPlayer(){
+    loadTrack(0, false);
+    document.getElementById('music-play').addEventListener('click', ()=>{
+      if(typeof Howl === 'undefined'){ toast('Audio tidak tersedia (Howler gagal dimuat).','warn'); return; }
+      if(!howl) return;
+      if(isPlaying){ howl.pause(); } else { howl.play(); }
+      isPlaying = !isPlaying; updatePlayIcon();
+    });
+    document.getElementById('music-next').addEventListener('click', ()=>nextTrack(false));
+    document.getElementById('music-prev').addEventListener('click', prevTrack);
+    document.getElementById('music-shuffle').addEventListener('click', (e)=>{
+      isShuffle = !isShuffle; e.currentTarget.classList.toggle('active-toggle', isShuffle);
+    });
+    document.getElementById('music-repeat').addEventListener('click', (e)=>{
+      isRepeat = !isRepeat; e.currentTarget.classList.toggle('active-toggle', isRepeat);
+    });
+    const volRange = document.getElementById('music-volume-range');
+    volRange.value = state.volume;
+    volRange.addEventListener('input', ()=>{
+      state.volume = parseInt(volRange.value,10);
+      if(howl) howl.volume(state.volume/100);
+      saveState();
+    });
+    document.getElementById('music-toggle').addEventListener('click', ()=>{
+      document.getElementById('music-player').classList.toggle('minimized');
+    });
+
+    // Fake but lively visualizer
+    const canvas = document.getElementById('music-visualizer');
+    const ctx = canvas.getContext('2d');
+    function resize(){ canvas.width = canvas.clientWidth * 2; canvas.height = canvas.clientHeight * 2; ctx.scale(2,2); }
+    resize();
+    const bars = 28;
+    function drawViz(){
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      ctx.clearRect(0,0,w,h);
+      for(let i=0;i<bars;i++){
+        const active = isPlaying;
+        const base = active ? (Math.sin(Date.now()/160 + i) + 1)/2 : 0.05;
+        const height = Math.max(2, base * h * (0.4 + Math.random()*0.6));
+        const x = i * (w/bars);
+        ctx.fillStyle = active ? '#ff1e3c' : 'rgba(255,30,60,.25)';
+        ctx.fillRect(x, h-height, (w/bars)-3, height);
+      }
+      requestAnimationFrame(drawViz);
+    }
+    drawViz();
+  }
+
+  /* ------------------------------------------------------------------
+     16. NOIR assistant
+     ------------------------------------------------------------------ */
+  const NOIR_TIPS = [
+    'Tips: gunakan Terminal untuk mengetik perintah "help" dan menjelajahi sistem lebih dalam.',
+    'Tips: selesaikan Quest harian untuk menambah EXP dan naik level lebih cepat.',
+    'Fun fact: rebahan sambil brainstorming katanya juga produktif, kok. 😴',
+    'Tips: aktifkan Developer Mode di navbar untuk melihat status teknis sistem.',
+    'Motivasi: progres kecil hari ini adalah fondasi hasil besar nanti.',
+    'Tips: coba scroll sampai bagian paling bawah halaman untuk melihat sesuatu...'
+  ];
+
+  function noirSay(text, duration){
+    const bubble = document.getElementById('noir-bubble');
+    const textEl = document.getElementById('noir-text');
+    textEl.textContent = text;
+    bubble.classList.add('show');
+    clearTimeout(noirSay._t);
+    noirSay._t = setTimeout(()=>bubble.classList.remove('show'), duration || 5200);
+  }
+
+  function initNoir(){
+    const orb = document.getElementById('noir-orb');
+    let tipIndex = 0;
+    orb.addEventListener('click', ()=>{
+      const { text } = getGreetingPhase();
+      const tip = NOIR_TIPS[tipIndex % NOIR_TIPS.length];
+      tipIndex++;
+      noirSay(`${text}, Rudi. ${tip}`, 6000);
+    });
+  }
+
+  function noirWelcome(){
+    const { text } = getGreetingPhase();
+    state.sessionCount += 1;
+    document.getElementById('session-id') && (document.getElementById('session-id').textContent = String(state.sessionCount).padStart(4,'0'));
+    saveState();
+    setTimeout(()=>{
+      noirSay(`${text}, Rudi. Sistem sudah siap. Sesi #${String(state.sessionCount).padStart(4,'0')} dimulai.`, 6500);
+    }, 700);
+  }
+
+  /* ------------------------------------------------------------------
+     17. Dev mode + keyboard shortcuts + konami
+     ------------------------------------------------------------------ */
+  function initDevMode(){
+    const toggle = document.getElementById('devmode-toggle');
+    const consoleEl = document.getElementById('dev-console');
+    const closeBtn = document.getElementById('dev-console-close');
+    const resetBtn = document.getElementById('dev-reset');
+
+    function setDevMode(on){
+      state.devMode = on;
+      toggle.classList.toggle('active', on);
+      consoleEl.classList.toggle('open', on);
+      saveState();
+    }
+    setDevMode(state.devMode);
+
+    toggle.addEventListener('click', ()=>setDevMode(!state.devMode));
+    closeBtn.addEventListener('click', ()=>setDevMode(false));
+    resetBtn.addEventListener('click', ()=>{
+      if(confirm('Reset seluruh progres (level, quest, achievement)?')){
+        localStorage.removeItem(SAVE_KEY);
+        location.reload();
+      }
+    });
+
+    document.getElementById('dev-viewport').textContent = innerWidth+'x'+innerHeight;
+    window.addEventListener('resize', ()=>{ document.getElementById('dev-viewport').textContent = innerWidth+'x'+innerHeight; });
+
+    window.addEventListener('scroll', ()=>{
+      const scrollEl = document.getElementById('dev-scroll');
+      if(!scrollEl) return;
+      const h = document.documentElement;
+      const pct = Math.round((h.scrollTop)/(h.scrollHeight-h.clientHeight)*100) || 0;
+      scrollEl.textContent = pct + '%';
+    }, { passive:true });
+  }
+
+  function initShortcuts(){
+    const konami = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+    let konamiIdx = 0;
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === konami[konamiIdx]){
+        konamiIdx++;
+        if(konamiIdx === konami.length){
+          konamiIdx = 0;
+          unlockAchievement('secret-1');
+          toast('KONAMI CODE DETECTED — Secret protocol unlocked.', 'warn');
+        }
+      } else { konamiIdx = (e.key===konami[0]) ? 1 : 0; }
+
+      if(e.key === '`' || (e.shiftKey && e.key === '~')){
+        document.getElementById('terminal').scrollIntoView({ behavior:'smooth' });
+        setTimeout(()=>document.getElementById('terminal-input').focus(), 500);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     18. Shutdown sequence
+     ------------------------------------------------------------------ */
+  function initShutdown(){
+    let triggered = false;
+    window.addEventListener('scroll', ()=>{
+      if(triggered) return;
+      const h = document.documentElement;
+      const nearBottom = (h.scrollTop + h.clientHeight) >= (h.scrollHeight - 40);
+      if(nearBottom){
+        triggered = true;
+        askShutdown();
+      }
+    }, { passive:true });
+  }
+
+  function askShutdown(){
+    if(typeof Swal === 'undefined') return;
+    Swal.fire({
+      title:'SYSTEM SHUTDOWN?',
+      text:'Kamu telah mencapai akhir sistem. Matikan RUDI SYSTEM.EXE?',
+      background:'#0d0708', color:'#f6f1ef',
+      showCancelButton:true, confirmButtonText:'YES', cancelButtonText:'NO',
+      confirmButtonColor:'#ff1e3c', cancelButtonColor:'#333',
+      reverseButtons:true
+    }).then(res=>{
+      if(res.isConfirmed) doShutdown();
+      else triggeredReset();
+    });
+  }
+  function triggeredReset(){
+    // allow the user to trigger again later if they scroll away and back
+    setTimeout(()=>{ /* no-op, cooldown handled by simple flag reset */ }, 100);
+  }
+
+  function doShutdown(){
+    if(howl){ 
+      const startVol = howl.volume();
+      let v = startVol;
+      const fade = setInterval(()=>{
+        v -= 0.05;
+        if(v<=0){ clearInterval(fade); howl.stop(); } else { howl.volume(v); }
+      }, 100);
+    }
+    document.body.style.transition = 'opacity 1.2s ease';
+    document.body.style.opacity = '0.15';
+    setTimeout(()=>{
+      const screen = document.getElementById('shutdown-screen');
+      screen.classList.add('active');
+      screen.querySelectorAll('.shutdown-line').forEach(l=>l.classList.add('show'));
+    }, 900);
+  }
+
+  /* ------------------------------------------------------------------
+     19. Init sequence
+     ------------------------------------------------------------------ */
+  function onSiteReady(){
+    initSmoothScroll();
+    initReveals();
+    initTyped();
+    initTilt();
+    initMagnetic();
+    initCharts();
+    initDashboardStats();
+    syncStatusUI();
+    noirWelcome();
+    unlockAchievement('first-login');
+  }
+
+  document.addEventListener('DOMContentLoaded', ()=>{
+    document.getElementById('year').textContent = new Date().getFullYear();
+    initCursor();
+    initParticles();
+    initMatrixRain();
+    initNavbar();
+    initClock();
+    initFPS();
+    initQuests();
+    initAchievements();
+    initTerminal();
+    initMusicPlayer();
+    initNoir();
+    initDevMode();
+    initShortcuts();
+    initShutdown();
+
+    if(typeof Swiper !== 'undefined'){
+      new Swiper('.gallery-swiper', {
+        slidesPerView:1.15, spaceBetween:20, centeredSlides:false,
+        pagination:{ el:'.swiper-pagination', clickable:true },
+        navigation:{ nextEl:'.swiper-button-next', prevEl:'.swiper-button-prev' },
+        breakpoints:{ 640:{ slidesPerView:2.2 }, 1000:{ slidesPerView:3.2 } }
+      });
+    }
+
+    runBoot();
+  });
+
+})();
+
+</script>
+</body>
+</html>
